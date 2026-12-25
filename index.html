@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Les 4 Dimensions du Rétablissement — Visualisation 3D Interactive</title>
+    <title>Les 4 Dimensions du Rétablissement : Visualisation 3D Interactive</title>
     <meta name="description" content="Visualisation 3D interactive des 4 dimensions du rétablissement en santé mentale (van der Stel, 2012 ; Franck, 2018).">
     <link rel="stylesheet" href="css/styles.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="vendor/three.min.js"></script>
+    <script src="vendor/OrbitControls.js"></script>
 </head>
 <body>
 
@@ -22,6 +22,11 @@
             <h1>L'Équilibre du Rétablissement</h1>
             <p>Cliquez sur un pilier (sphère) pour explorer sa dimension. Supprimez-en un pour observer l'impact systémique.</p>
         </header>
+
+        <!-- Accès aux 4 dimensions sans la 3D (boutons remplis par app.js) -->
+        <nav id="liste-dimensions" class="dimensions interactive-ui" aria-label="Les 4 dimensions du rétablissement">
+            <ul></ul>
+        </nav>
 
         <!-- Modale de détails du pilier -->
         <div id="info-modal" class="modal interactive-ui hidden modal-enter" role="dialog" aria-labelledby="modal-title" aria-describedby="modal-desc" aria-modal="true">
@@ -74,16 +79,16 @@
     </div>
 
     <!-- Bouton pour ouvrir le footer -->
-    <button id="footer-toggle" class="footer-toggle">Crédits & Références</button>
+    <button id="footer-toggle" class="footer-toggle" aria-expanded="false" aria-controls="footer-panel">Crédits & Références</button>
 
     <!-- Footer panel (slide-up) -->
-    <div id="footer-panel" class="footer-panel">
+    <div id="footer-panel" class="footer-panel" role="dialog" aria-labelledby="footer-title">
         <div class="footer-sticky-bar">
-            <span class="footer-sticky-title">Crédits & Références</span>
+            <span id="footer-title" class="footer-sticky-title">Crédits & Références</span>
             <button id="footer-close" class="footer-close" aria-label="Fermer">&times;</button>
         </div>
 
-        <div class="footer-content">
+        <div class="footer-content" tabindex="0">
 
             <!-- Crédits -->
             <div class="credits">

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Les 4 Dimensions du Rétablissement : Visualisation 3D Interactive</title>
-    <meta name="description" content="Visualisation 3D interactive des 4 dimensions du rétablissement en santé mentale (van der Stel, 2012 ; Franck, 2018).">
+    <meta name="description" content="Visualisation 3D interactive des 4 dimensions du rétablissement en santé mentale (van der Stel, 2012 ; Franck et Gilliot, 2017).">
     <link rel="stylesheet" href="css/styles.css">
     <script src="vendor/three.min.js"></script>
     <script src="vendor/OrbitControls.js"></script>
@@ -20,7 +20,7 @@
         <!-- En-tête -->
         <header class="header interactive-ui">
             <h1>L'Équilibre du Rétablissement</h1>
-            <p>Cliquez sur un pilier (sphère) pour explorer sa dimension. Supprimez-en un pour observer l'impact systémique.</p>
+            <p>Cliquez sur un pilier (sphère) pour explorer sa dimension. Retirez-en un pour voir l'effet dans ce modèle.</p>
         </header>
 
         <!-- Accès aux 4 dimensions sans la 3D (boutons remplis par app.js) -->
@@ -52,10 +52,10 @@
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
-                Déséquilibre Systémique !
+                Équilibre fragilisé
             </h3>
             <p id="collapse-reason" class="collapse-reason">Raison...</p>
-            <p class="collapse-note">Le rétablissement est un processus holistique. L'absence d'une seule dimension compromet la stabilité de l'ensemble de l'édifice.</p>
+            <p class="collapse-note">Ce plateau est une image simplifiée. Les 4 dimensions s'influencent. Elles n'ont pas d'ordre à suivre. Des progrès restent possibles quand l'une est en difficulté.</p>
             <button id="btn-restore" class="btn btn-dark" aria-label="Restaurer l'équilibre du plateau">
                 Restaurer l'équilibre
             </button>
@@ -96,7 +96,7 @@
                 <p><span class="credit-name">Dr T.J. Félicien FENOHASINA </span> | Psychiatre | Développeur d'application Web</p>
                 <p><span class="credit-name">Cynthia BEGUE  </span>| Chargée de mission "Directive Anticipée en Psychiatrie"</p>
                 <p><span class="credit-name">Prof. Nicolas FRANCK</span>| PU-PH</p>
-                <p style="margin-top: 8px; font-style: italic;">Modèle adapté de van der Stel (2012)</p>
+                <p style="margin-top: 8px; font-style: italic;">Modèle adapté de van der Stel (2012), d'après Franck et Gilliot (2017)</p>
             </div>
 
             <!-- Logos partenaires -->
@@ -123,29 +123,50 @@
                 </li>
                 <li>
                     <span class="ref-authors">van der Stel, J. (2013).</span>
-                    Innovatie rond herstel.
-                    <span class="ref-title">Verslaving, 9</span>(4), 5–18.
+                    Innovatie rond herstel: Vragen en opgaven.
+                    <span class="ref-title">Verslaving, 9</span>(4), 5-18.
                     <br>
                     <a href="https://doi.org/10.1007/s12501-013-0032-9" target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/s12501-013-0032-9</a>
                 </li>
                 <li>
                     <span class="ref-authors">Franck, N. (Dir.). (2026).</span>
                     <span class="ref-title">Traité de réhabilitation psychosociale</span> (2e éd.).
-                    Elsevier Masson.
+                    Elsevier Masson. 1re éd. : 2018.
                     <br>
                     <a href="https://www.elsevier-masson.fr/traite-de-rehabilitation-psychosociale-9782294787843.html" target="_blank" rel="noopener noreferrer">Consulter l'ouvrage</a>
                 </li>
                 <li>
+                    <span class="ref-authors">Franck, N., & Gilliot, E. (2017).</span>
+                    Restaurer les capacités d'autodétermination pour favoriser le rétablissement.
+                    <span class="ref-title">Perspectives Psy, 56</span>(3), 203-210.
+                    <br>
+                    <a href="https://orspere-samdarra.com/wp-content/uploads/2022/07/restaurer-les-capacites-dautodetermination-pour-favoriser-le-retablissement.pdf" target="_blank" rel="noopener noreferrer">Consulter l'article</a>
+                </li>
+                <li>
+                    <span class="ref-authors">van der Stel, J. C. (2015).</span>
+                    [Functional recovery and self-regulation: assignments for both clients and psychiatrists].
+                    <span class="ref-title">Tijdschrift voor Psychiatrie, 57</span>(11), 815-822.
+                    <br>
+                    <a href="https://www.tijdschriftvoorpsychiatrie.nl/media/4/57-2015-11-artikel-vanderstel.pdf" target="_blank" rel="noopener noreferrer">Consulter l'article</a>
+                </li>
+                <li>
+                    <span class="ref-authors">Van Eck, R. M., Burger, T. J., Vellinga, A., Schirmbeck, F., & de Haan, L. (2018).</span>
+                    The relationship between clinical and personal recovery in patients with schizophrenia spectrum disorders: A systematic review and meta-analysis.
+                    <span class="ref-title">Schizophrenia Bulletin, 44</span>(3), 631-642.
+                    <br>
+                    <a href="https://doi.org/10.1093/schbul/sbx088" target="_blank" rel="noopener noreferrer">https://doi.org/10.1093/schbul/sbx088</a>
+                </li>
+                <li>
                     <span class="ref-authors">Anthony, W. A. (1993).</span>
                     Recovery from mental illness: The guiding vision of the mental health service system in the 1990s.
-                    <span class="ref-title">Psychosocial Rehabilitation Journal, 16</span>(4), 11–23.
+                    <span class="ref-title">Psychosocial Rehabilitation Journal, 16</span>(4), 11-23.
                     <br>
                     <a href="https://doi.org/10.1037/h0095655" target="_blank" rel="noopener noreferrer">https://doi.org/10.1037/h0095655</a>
                 </li>
                 <li>
                     <span class="ref-authors">Leamy, M., Bird, V., Le Boutillier, C., Williams, J., & Slade, M. (2011).</span>
                     Conceptual framework for personal recovery in mental health: Systematic review and narrative synthesis.
-                    <span class="ref-title">The British Journal of Psychiatry, 199</span>(6), 445–452.
+                    <span class="ref-title">The British Journal of Psychiatry, 199</span>(6), 445-452.
                     <br>
                     <a href="https://doi.org/10.1192/bjp.bp.110.083733" target="_blank" rel="noopener noreferrer">https://doi.org/10.1192/bjp.bp.110.083733</a>
                 </li>

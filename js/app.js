@@ -1,13 +1,13 @@
 // ============================================================
-// app.js — Script unique (fusion des modules ES)
+// app.js : Script unique (fusion des modules ES)
 // Ordre : data → physics → scene → interaction → main
 // ============================================================
 
 (function () {
 
 // ============================================================
-// 1. DATA — Données des 4 dimensions du rétablissement
-// Basé sur van der Stel (2012) adapté par Franck (2018)
+// 1. DATA : Données des 4 dimensions du rétablissement
+// Basé sur van der Stel (2012) adapté par Franck et Gilliot (2017)
 // ============================================================
 
 const dimensionsData = [
@@ -17,15 +17,15 @@ const dimensionsData = [
         shortDesc: "Logement, emploi, liens sociaux et intégration citoyenne",
         desc: "Implique l'autonomie en termes de logement, d'emploi, de revenu et la richesse des relations sociales. Cela reflète l'intégration citoyenne.",
         color: 0x3b82f6,
-        cause: "La perte des liens sociaux et de l'autonomie matérielle isole l'individu. Sans ancrage dans la communauté, l'exclusion sociale s'installe, entraînant la chute des autres piliers."
+        cause: "Sans liens, logement ou revenu, une personne peut se retrouver isolée. Cela peut freiner les autres dimensions. Des progrès restent possibles."
     },
     {
         id: 1,
         title: "Rétablissement Clinique",
-        shortDesc: "Rémission symptomatique et gestion de la pathologie",
-        desc: "Concerne la rémission symptomatique via des interventions psychologiques et pharmacologiques. C'est la gestion de la pathologie.",
+        shortDesc: "Baisse des symptômes et prévention des rechutes",
+        desc: "C'est la baisse ou la disparition des symptômes, et la prévention des rechutes. Les soins psychologiques et les médicaments peuvent y aider.",
         color: 0xef4444,
-        cause: "Sans une gestion adéquate et apaisée des symptômes, la souffrance psychique et cognitive sature l'espace mental, rendant le fonctionnement quotidien et social impraticables."
+        cause: "Des symptômes forts peuvent gêner le quotidien et les liens. Le rétablissement personnel reste possible avec des symptômes."
     },
     {
         id: 2,
@@ -33,7 +33,7 @@ const dimensionsData = [
         shortDesc: "Capacité à affronter le quotidien et gérer ses limitations",
         desc: "Restauration de la capacité à affronter des situations quotidiennes, à utiliser ses capacités et à compenser ou gérer ses limitations.",
         color: 0xeab308,
-        cause: "L'incapacité à accomplir les activités de la vie quotidienne crée une dépendance invalidante. Cette perte de capacité entrave directement l'espoir personnel et l'intégration sociale."
+        cause: "Des difficultés au quotidien peuvent rendre dépendant. Elles peuvent freiner l'espoir et la vie sociale. Des soins et des aides peuvent les réduire ou les compenser."
     },
     {
         id: 3,
@@ -41,7 +41,7 @@ const dimensionsData = [
         shortDesc: "Espoir, identité, sens de l'existence et empowerment",
         desc: "Processus intime de restauration du sens de l'existence, de l'identité, de l'espoir et du pouvoir d'agir (empowerment).",
         color: 0x14b8a6,
-        cause: "L'absence d'espoir, de sens et d'estime de soi détruit la motivation intrinsèque. Sans ce moteur intime, les traitements cliniques et les aides sociales perdent leur utilité subjective."
+        cause: "Sans espoir ni sens, il est plus difficile d'avancer. Les soins et les aides peuvent alors paraître moins utiles. L'espoir peut revenir."
     }
 ];
 
@@ -64,7 +64,7 @@ var WOOD_TEXTURE_B64 = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDA
 
 
 // ============================================================
-// 2. PHYSICS — Logique d'effondrement et de restauration
+// 2. PHYSICS : Logique d'effondrement et de restauration
 // ============================================================
 
 function triggerCollapse(index, state) {
@@ -193,7 +193,7 @@ function updatePhysics(state) {
             });
         }
     } else if (!state.isCollapsed && state.isInteractive) {
-        // Léger balancement naturel (respiration) — désactivé si mouvement réduit
+        // Léger balancement naturel (respiration) : désactivé si mouvement réduit
         var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (!prefersReducedMotion) {
             var time = Date.now() * 0.001;
@@ -204,7 +204,7 @@ function updatePhysics(state) {
 }
 
 // ============================================================
-// 3. SCENE — Setup Three.js : scène, caméra, lumières, objets
+// 3. SCENE : Setup Three.js : scène, caméra, lumières, objets
 // ============================================================
 
 var labelNames = ['Social', 'Clinique', 'Fonctionnel', 'Personnel'];
@@ -522,7 +522,7 @@ function createSceneObjects(scene, woodImg) {
 }
 
 // ============================================================
-// 4. INTERACTION — Raycasting, hover, tooltip, clic, modales
+// 4. INTERACTION : Raycasting, hover, tooltip, clic, modales
 // ============================================================
 
 var raycaster;
@@ -793,7 +793,7 @@ function handleReset(state) {
 }
 
 // ============================================================
-// 5. MAIN — Point d'entrée, initialisation, boucle de rendu
+// 5. MAIN : Point d'entrée, initialisation, boucle de rendu
 // ============================================================
 
 // État global partagé entre les modules
@@ -829,7 +829,7 @@ function init() {
     };
     woodImg.onerror = function () {
         // Fallback : couleur unie si la texture ne charge pas
-        console.warn('Texture bois non chargée — utilisation du fallback couleur unie.');
+        console.warn('Texture bois non chargée : utilisation du fallback couleur unie.');
         initScene(null);
     };
     woodImg.src = WOOD_TEXTURE_B64;

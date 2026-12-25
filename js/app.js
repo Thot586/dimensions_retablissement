@@ -78,7 +78,7 @@ function triggerCollapse(index, state) {
 
 function resetSystem(state) {
     // Réinitialiser le plateau
-    state.boardGroup.rotation.set(0, 0, 0);
+    if (state.boardGroup) state.boardGroup.rotation.set(0, 0, 0);
 
     // Réinitialiser chaque sphère
     state.spheres.forEach(function (sphere, i) {
@@ -209,28 +209,58 @@ function updatePhysics(state) {
 
 var labelNames = ['Social', 'Clinique', 'Fonctionnel', 'Personnel'];
 
-function createScene(container) {
-    var scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xf0f4f8);
-    scene.fog = new THREE.Fog(0xf0f4f8, 10, 40);
+// Téléphone couché : la scène occupe la droite de l'écran (voir styles.css)
+var splitLayout = window.matchMedia('(max-height: 500px) and (orientation: landscape)');
 
-    var camera = new THREE.PerspectiveCamera(
-        45,
-        window.innerWidth / window.innerHeight,
-        0.1,
-        100
-    );
+function sceneSize() {
+    var container = document.getElementById('canvas-container');
+    if (splitLayout.matches) return { w: container.clientWidth, h: container.clientHeight };
+    return { w: window.innerWidth, h: window.innerHeight };
+}
+
+// Caméra selon la taille de la scène, centrée entre l'en-tête et les boutons
+function frameCamera(camera) {
+    var size = sceneSize();
+    camera.aspect = size.w / size.h;
+
     // Caméra adaptative selon la taille d'écran
-    if (window.innerWidth < 480) {
+    if (splitLayout.matches) {
+        camera.position.set(0, 10, 15);
+    } else if (size.w < 480) {
         camera.position.set(0, 16, 24);
-    } else if (window.innerWidth < 768) {
+    } else if (size.w < 768) {
         camera.position.set(0, 14, 20);
     } else {
         camera.position.set(0, 10, 15);
     }
 
+    if (splitLayout.matches) {
+        camera.clearViewOffset();
+    } else {
+        var top = document.querySelector('.header').getBoundingClientRect().bottom;
+        var bottom = document.getElementById('liste-dimensions').getBoundingClientRect().top;
+        camera.setViewOffset(size.w, size.h, 0, size.h / 2 - (top + bottom) / 2, size.w, size.h);
+    }
+    camera.updateProjectionMatrix();
+}
+
+// Position du pointeur dans la scène, de -1 à 1
+function setMouse(event, canvas) {
+    var rect = canvas.getBoundingClientRect();
+    mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+}
+
+function createScene(container) {
+    var scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xf0f4f8);
+    scene.fog = new THREE.Fog(0xf0f4f8, 10, 40);
+
+    var camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+    frameCamera(camera);
+
     var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(sceneSize().w, sceneSize().h);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -305,7 +335,7 @@ function createSphereLabel(text) {
     var bgX = (canvas.width - bgW) / 2;
     var bgY = (canvas.height - bgH) / 2;
 
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
     roundRect(ctx, bgX, bgY, bgW, bgH, 20);
     ctx.fill();
 
@@ -322,6 +352,7 @@ function createSphereLabel(text) {
     var spriteMaterial = new THREE.SpriteMaterial({
         map: texture,
         transparent: true,
+        fog: false,
         depthTest: false,
         depthWrite: false
     });
@@ -505,9 +536,40 @@ function setupInteraction(camera, state) {
     window.addEventListener('resize', function () { onWindowResize(camera, state.renderer); });
     window.addEventListener('pointermove', function (e) { onPointerMove(e, camera, state); });
     window.addEventListener('pointerdown', function (e) { onPointerDown(e, camera, state); });
+}
 
+// Liste des 4 dimensions : même fenêtre que les sphères, avec ou sans 3D
+function setupList(state) {
+    var list = document.querySelector('#liste-dimensions ul');
+    dimensionsData.forEach(function (data, index) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn';
+        button.setAttribute('aria-label', data.title);
+        button.setAttribute('aria-haspopup', 'dialog');
+
+        var dot = document.createElement('span');
+        dot.className = 'pastille';
+        dot.setAttribute('aria-hidden', 'true');
+        dot.style.backgroundColor = '#' + data.color.toString(16).padStart(6, '0');
+
+        button.appendChild(dot);
+        button.appendChild(document.createTextNode(labelNames[index]));
+        button.addEventListener('click', function () {
+            if (state.isCollapsed) return;
+            openModal(data, state, button);
+        });
+
+        var item = document.createElement('li');
+        item.appendChild(button);
+        list.appendChild(item);
+    });
+}
+
+// Commandes de la page, branchées même si la 3D ne démarre pas
+function setupControls(state) {
     // Boutons des modales
-    document.getElementById('btn-close-modal').addEventListener('click', function () { closeModal(state); });
+    document.getElementById('btn-close-modal').addEventListener('click', function () { closeModal(state); returnFocus(state); });
     document.getElementById('btn-remove-pillar').addEventListener('click', function () { removePillar(state); });
     document.getElementById('btn-restore').addEventListener('click', function () { handleReset(state); });
 
@@ -516,14 +578,18 @@ function setupInteraction(camera, state) {
     var footerPanel = document.getElementById('footer-panel');
     var footerClose = document.getElementById('footer-close');
 
+    function closeFooter() {
+        footerPanel.classList.remove('open');
+        footerToggle.setAttribute('aria-expanded', 'false');
+        footerToggle.focus();
+    }
+
     footerToggle.addEventListener('click', function () {
         footerPanel.classList.add('open');
+        footerToggle.setAttribute('aria-expanded', 'true');
         footerClose.focus();
     });
-    footerClose.addEventListener('click', function () {
-        footerPanel.classList.remove('open');
-        footerToggle.focus();
-    });
+    footerClose.addEventListener('click', closeFooter);
 
     // Navigation clavier (accessibilité)
     document.addEventListener('keydown', function (e) {
@@ -533,13 +599,13 @@ function setupInteraction(camera, state) {
 
             // Fermer le footer s'il est ouvert
             if (footerPanel.classList.contains('open')) {
-                footerPanel.classList.remove('open');
-                footerToggle.focus();
+                closeFooter();
                 return;
             }
             // Fermer la modale info si visible
             if (!infoModal.classList.contains('hidden')) {
                 closeModal(state);
+                returnFocus(state);
                 return;
             }
             // Fermer la modale d'effondrement si visible
@@ -552,29 +618,19 @@ function setupInteraction(camera, state) {
 }
 
 function onWindowResize(camera, renderer) {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-
-    // Caméra adaptative selon la taille d'écran
-    if (window.innerWidth < 480) {
-        camera.position.set(0, 16, 24);
-    } else if (window.innerWidth < 768) {
-        camera.position.set(0, 14, 20);
-    } else {
-        camera.position.set(0, 10, 15);
-    }
+    renderer.setSize(sceneSize().w, sceneSize().h);
+    frameCamera(camera);
 }
 
 function onPointerMove(event, camera, state) {
-    if (!state.isInteractive || state.isCollapsed) {
+    // Ne réagit qu'au-dessus de la scène, pas des boutons ni des panneaux
+    if (!state.isInteractive || state.isCollapsed || event.target !== state.renderer.domElement) {
         document.body.style.cursor = 'default';
         hideTooltip();
         return;
     }
 
-    mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-    mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+    setMouse(event, state.renderer.domElement);
 
     raycaster.setFromCamera(mouse, camera);
     var intersects = raycaster.intersectObjects(state.spheres);
@@ -596,10 +652,9 @@ function onPointerMove(event, camera, state) {
 }
 
 function onPointerDown(event, camera, state) {
-    if (!state.isInteractive || state.isCollapsed) return;
+    if (!state.isInteractive || state.isCollapsed || event.target !== state.renderer.domElement) return;
 
-    mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-    mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+    setMouse(event, state.renderer.domElement);
 
     raycaster.setFromCamera(mouse, camera);
     var intersects = raycaster.intersectObjects(state.spheres);
@@ -624,6 +679,10 @@ function showTooltip(data, mouseX, mouseY) {
     var colorHex = '#' + data.color.toString(16).padStart(6, '0');
     tooltipDot.style.backgroundColor = colorHex;
 
+    tooltip.classList.remove('hidden');
+    var width = tooltip.offsetWidth;
+    var height = tooltip.offsetHeight;
+
     // Positionner près du curseur
     var offsetX = 16;
     var offsetY = 16;
@@ -631,12 +690,12 @@ function showTooltip(data, mouseX, mouseY) {
     var top = mouseY + offsetY;
 
     // Éviter le débordement à droite
-    if (left + 260 > window.innerWidth) {
-        left = mouseX - 260 - offsetX;
+    if (left + width > window.innerWidth) {
+        left = mouseX - width - offsetX;
     }
     // Éviter le débordement en bas
-    if (top + 100 > window.innerHeight) {
-        top = mouseY - 100 - offsetY;
+    if (top + height > window.innerHeight) {
+        top = mouseY - height - offsetY;
     }
     // Éviter le débordement à gauche
     if (left < 8) {
@@ -645,7 +704,6 @@ function showTooltip(data, mouseX, mouseY) {
 
     tooltip.style.left = left + 'px';
     tooltip.style.top = top + 'px';
-    tooltip.classList.remove('hidden');
 }
 
 function hideTooltip() {
@@ -657,8 +715,10 @@ function hideTooltip() {
 
 // --- Modales ---
 
-function openModal(data, state) {
+function openModal(data, state, origin) {
     hideTooltip();
+    clearTimeout(state.closeTimer);
+    state.origin = origin || null;
     state.isInteractive = false;
     state.selectedSphereIndex = data.id;
 
@@ -669,7 +729,7 @@ function openModal(data, state) {
     var colorHex = '#' + data.color.toString(16).padStart(6, '0');
     document.getElementById('modal-color-indicator').style.backgroundColor = colorHex;
 
-    modal.classList.remove('hidden', 'modal-exit-active');
+    modal.classList.remove('hidden', 'modal-exit-active', 'modal-enter-active');
     modal.classList.add('modal-enter');
     void modal.offsetWidth; // force reflow
     modal.classList.add('modal-enter-active');
@@ -685,11 +745,16 @@ function closeModal(state) {
     modal.classList.remove('modal-enter', 'modal-enter-active');
     modal.classList.add('modal-exit-active');
 
-    setTimeout(function () {
+    state.closeTimer = setTimeout(function () {
         modal.classList.add('hidden');
         modal.classList.remove('modal-exit-active');
         if (!state.isCollapsed) state.isInteractive = true;
     }, 300);
+}
+
+// Rend le focus au bouton de la liste qui a ouvert la fenêtre
+function returnFocus(state) {
+    if (state.origin) state.origin.focus();
 }
 
 function removePillar(state) {
@@ -713,7 +778,7 @@ function removePillar(state) {
         setTimeout(function () {
             document.getElementById('btn-restore').focus();
         }, 50);
-    }, 2500);
+    }, state.renderer ? 2500 : 300);
 }
 
 function handleReset(state) {
@@ -724,6 +789,7 @@ function handleReset(state) {
     setTimeout(function () { collapseModal.classList.add('hidden'); }, 300);
 
     resetSystem(state);
+    returnFocus(state);
 }
 
 // ============================================================
@@ -773,7 +839,14 @@ function initScene(woodImg) {
     var container = document.getElementById('canvas-container');
 
     // Setup scène
-    var sceneSetup = createScene(container);
+    var sceneSetup;
+    try {
+        sceneSetup = createScene(container);
+    } catch (error) {
+        console.warn('3D indisponible', error);
+        document.body.classList.add('sans-3d');
+        return;
+    }
     state.scene = sceneSetup.scene;
     state.camera = sceneSetup.camera;
     state.renderer = sceneSetup.renderer;
@@ -795,6 +868,16 @@ function initScene(woodImg) {
     animate();
 }
 
+// Garde le nom des sphères à 16 px au moins sur les petits écrans
+function scaleLabel(label) {
+    var distance = state.camera.position.distanceTo(label.position);
+    var pixelsPerUnit = sceneSize().h / (2 * distance * Math.tan(state.camera.fov * Math.PI / 360));
+    // Police de 48 px sur un canevas de 128 px, pour une étiquette haute de 0,875 unité
+    var fontPixels = 48 / 128 * 0.875 * pixelsPerUnit;
+    var k = Math.max(1, 16.5 / fontPixels);
+    label.scale.set(3.5 * k, 0.875 * k, 1);
+}
+
 function animate() {
     requestAnimationFrame(animate);
     state.controls.update();
@@ -808,6 +891,7 @@ function animate() {
             if (sphere.visible) {
                 sphere.getWorldPosition(_worldPos);
                 label.position.set(_worldPos.x, _worldPos.y + 1.6, _worldPos.z);
+                scaleLabel(label);
             }
         }
     });
@@ -815,6 +899,8 @@ function animate() {
     state.renderer.render(state.scene, state.camera);
 }
 
+setupList(state);
+setupControls(state);
 window.onload = init;
 
 })();

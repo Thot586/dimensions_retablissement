@@ -1,1 +1,9 @@
 .claude/
+
+node_modules/
+construction/
+*.blend[0-9]
+__pycache__/
+test-results/
+public/boules.glb
+atelier/*.blend

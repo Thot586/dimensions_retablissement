@@ -1,9 +1,8 @@
 export const dimensions = [
   {
     nom: 'Personnelle',
-    numero: 'I',
     picto: 'soleil',
-    resume: 'Mes choix, mes projets, mon identité',
+    resume: 'Être moi, choisir, avoir de l’espoir',
     sens: 'Retrouver de l’espoir et décider de ce qui compte pour moi, au-delà de la maladie.',
     exemple: 'Je reprends la musique. C’est une part de moi que je veux retrouver.',
     cascade: 'Je doute de ma place dans le groupe. Je manque les répétitions et je vois moins mes amis.',
@@ -12,9 +11,8 @@ export const dimensions = [
   },
   {
     nom: 'Clinique',
-    numero: 'II',
     picto: 'coeur',
-    resume: 'Mes symptômes et les soins',
+    resume: 'Mes symptômes, mes soins',
     sens: 'Réduire les symptômes et repérer les premiers signes d’une rechute.',
     exemple: 'Je dors mieux. Les voix que j’entends me gênent moins.',
     cascade: 'Les voix me fatiguent. Je sors moins et je finis par renoncer à un atelier qui me plaît.',
@@ -24,9 +22,8 @@ export const dimensions = [
   },
   {
     nom: 'Fonctionnelle',
-    numero: 'III',
     picto: 'main',
-    resume: 'Mes activités du quotidien',
+    resume: 'M’organiser, faire mes activités',
     sens: 'Faire ce dont j’ai besoin au quotidien, avec des aides si elles me sont utiles.',
     exemple: 'Pour aller au travail, je prépare mon trajet et je programme un rappel.',
     cascade: 'J’ai du mal à organiser mes trajets. Les retards se répètent et je perds confiance.',
@@ -36,9 +33,8 @@ export const dimensions = [
   },
   {
     nom: 'Sociale',
-    numero: 'IV',
     picto: 'groupe',
-    resume: 'Mes liens, mon logement, ma place',
+    resume: 'Un logement, de quoi vivre, des liens',
     sens: 'Pouvoir me loger, avoir des ressources, garder des liens et participer à la vie collective.',
     exemple: 'Je retrouve un logement stable et je renoue avec des voisins.',
     cascade:
@@ -49,8 +45,7 @@ export const dimensions = [
   },
 ] as const
 
-export const limite =
-  'Dans la vie, une difficulté ne fait pas forcément tout tomber. On peut avancer dans un domaine alors qu’un autre reste difficile.'
+export const limite = 'On peut avancer dans un domaine alors qu’un autre reste difficile.'
 
 export const references = [
   {

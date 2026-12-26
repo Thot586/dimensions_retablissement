@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import type { Commandes, Etat, Vue } from './contrat'
+import { absente, places } from './equilibre'
 import { Icone } from './Icone'
 import { dimensions } from './texte'
 
@@ -16,23 +17,61 @@ function chargerVolume() {
   })
 }
 
+// La boule du devant passe en dernier : elle cache un peu le socle du centre.
+const ordre = [1, 3, 0, 2]
+
+/** La maquette en images : le plateau vide, puis une image par boule. */
+export function Images({
+  manque,
+  appui,
+  differer = false,
+}: {
+  manque: number
+  appui: boolean
+  differer?: boolean
+}) {
+  const chargement = differer ? 'lazy' : 'eager'
+  return (
+    <>
+      <img
+        className="fixe"
+        loading={chargement}
+        src={'public/poses/' + (appui ? 'appui' : 'plateau') + '.webp'}
+        alt=""
+      />
+      {ordre.map((i) => (
+        <img
+          key={i}
+          className="fixe"
+          loading={chargement}
+          src={'public/poses/' + (absente(manque, i) ? 'vide-' : 'boule-') + i + '.webp'}
+          alt=""
+        />
+      ))}
+    </>
+  )
+}
+
 export function Scene({
   etat,
   actions,
   mode,
   changerMode,
+  grand,
+  agrandir,
 }: {
   etat: Etat
   actions: Commandes
   mode: Affichage
   changerMode: (m: Affichage) => void
+  grand: boolean
+  agrandir: () => void
 }) {
-  const marque = useRef<HTMLSpanElement>(null)
+  const noms = useRef<(HTMLDivElement | null)[]>([])
   const toile = useRef<HTMLCanvasElement>(null)
   const vue = useRef<Vue | null>(null)
   const suivi = useRef(actions)
   const actuel = useRef(etat)
-  const [indice, setIndice] = useState(false)
   useEffect(() => {
     suivi.current = actions
     actuel.current = etat
@@ -43,26 +82,25 @@ export function Scene({
     const canevas = toile.current!
     let termine = false
     const commandes: Commandes = {
-      choisir: (i) => suivi.current.choisir(i),
-      glisser: (i, t) => suivi.current.glisser(i, t),
-      lacher: (t) => suivi.current.lacher(t),
-      reperer: (x, y, visible) => {
-        const rond = marque.current
-        if (!rond) return
-        rond.hidden = !visible
-        rond.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%)'
+      basculer: (i) => suivi.current.basculer(i),
+      reperer: (i, x, y, rayon) => {
+        const style = noms.current[i]?.style
+        style?.setProperty('--x', x + 'px')
+        style?.setProperty('--y', y + 'px')
+        style?.setProperty('--r', rayon + 'px')
       },
       secours: () => {
         if (termine) return
         termine = true
         vue.current?.detruire()
         vue.current = null
+        // Les noms reprennent leur place sur les images fixes.
+        for (const nom of noms.current) nom?.removeAttribute('style')
         suivi.current.secours()
       },
     }
     async function lancer() {
       if (
-        typeof WebAssembly === 'undefined' ||
         !window.WebGL2RenderingContext ||
         !canevas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' })
       )
@@ -89,84 +127,71 @@ export function Scene({
     }
   }, [changerMode])
 
-  const { choix, instant: t, appui } = etat
-  const pose =
-    t === 0
-      ? 'depart'
-      : appui
-        ? t < 0.55
-          ? 'renfort'
-          : 'appui-' + choix
-        : t < 0.66
-          ? 'cascade-' + choix
-          : 'chute'
-  const fin = mode === 'volume' ? t === 1 : t >= (appui ? 0.55 : 0.66)
+  const manquantes = dimensions.filter((_, i) => absente(etat.manque, i)).map((d) => d.nom)
   const description =
-    t === 0
-      ? 'Quatre piliers reliés portent un toit marqué « Rétablissement ».'
-      : appui
-        ? !fin
-          ? 'Deux tiges soutiennent le toit pendant la bascule.'
-          : 'Le toit reste en place. Un pilier est abaissé.'
-        : !fin
-          ? 'Bascule des piliers et descente du toit en cours.'
-          : 'Le toit est descendu sur ses butées. Les quatre piliers sont couchés.'
+    'Un plateau porte quatre boules : ' +
+    dimensions.map((d) => d.nom).join(', ') +
+    '. ' +
+    (manquantes.length ? 'Il manque : ' + manquantes.join(', ') + '. ' : 'Rien ne manque. ') +
+    (etat.appui ? 'Quatre colonnettes tiennent le plateau.' : '')
+  const agrandissement = grand ? 'Quitter la projection' : 'Agrandir la maquette'
   return (
     <div className="scene" data-affichage={mode}>
       <div className="plan">
-        <div className="decor" aria-hidden="true" />
-        <canvas
-          ref={toile}
-          role="img"
-          aria-label={description + ' Dimension choisie : ' + dimensions[choix].nom + '.'}
-        />
-        <span aria-hidden="true" className="badge" ref={marque} data-choix={choix}>
-          <Icone nom={dimensions[choix].picto} taille={21} />
-        </span>
-        {mode !== 'volume' && <img className="fixe" src={'public/poses/' + pose + '.webp'} alt="" />}
-        {mode === 'volume' && (
-          <button
-            className="rond centrer"
-            aria-label="Recentrer la vue"
-            title="Recentrer la vue"
-            onClick={() => vue.current?.orienter(0)}
-          >
-            <Icone nom="vue" />
-          </button>
-        )}
-      </div>
-      {mode === 'volume' ? (
-        <div className="tourner">
-          <button
-            className="rond"
-            aria-label="Tourner à gauche"
-            onClick={() => vue.current?.orienter(-1)}
-          >
-            <Icone nom="gauche" taille={19} />
-          </button>
-          <button className="texte geste" aria-expanded={indice} onClick={() => setIndice(!indice)}>
-            <Icone nom="tourner" />
-            {indice ? 'Masquer les gestes' : 'Tirez un pilier vers le bas'}
-          </button>
-          <button
-            className="rond"
-            aria-label="Tourner à droite"
-            onClick={() => vue.current?.orienter(1)}
-          >
-            <Icone nom="droite" taille={19} />
-          </button>
+        <canvas ref={toile} role="img" aria-label={description} />
+        <div className="cadre" aria-hidden="true">
+          {mode !== 'volume' && <Images manque={etat.manque} appui={etat.appui} />}
+          {places.map((_, i) => (
+            <div
+              key={i}
+              className="etiquettes"
+              data-choix={i}
+              ref={(n) => {
+                noms.current[i] = n
+              }}
+            >
+              <span className="nom" data-manque={absente(etat.manque, i)}>
+                {dimensions[i].nom}
+              </span>
+            </div>
+          ))}
         </div>
-      ) : (
-        <p className="tourner">
-          {mode === 'images' ? 'Vue en images fixes' : 'Préparation de la vue 3D…'}
-        </p>
-      )}
-      {indice && mode === 'volume' && (
-        <p className="astuce">
-          Touchez un pilier pour le choisir. Glissez sur le fond pour tourner la maquette. Les boutons et
-          le curseur permettent aussi ces gestes.
-        </p>
-      )}
+      </div>
+      <div className="outils">
+        {mode === 'volume' && (
+          <>
+            <button
+              className="rond"
+              aria-label="Tourner à gauche"
+              title="Tourner à gauche"
+              onClick={() => vue.current?.orienter(-1)}
+            >
+              <Icone nom="gauche" taille={19} />
+            </button>
+            <button
+              className="rond"
+              aria-label="Recentrer la vue"
+              title="Recentrer la vue"
+              onClick={() => vue.current?.orienter(0)}
+            >
+              <Icone nom="vue" />
+            </button>
+            <button
+              className="rond"
+              aria-label="Tourner à droite"
+              title="Tourner à droite"
+              onClick={() => vue.current?.orienter(1)}
+            >
+              <Icone nom="droite" taille={19} />
+            </button>
+          </>
+        )}
+        {mode === 'images' && <p>Vue en images fixes</p>}
+        {mode === 'attente' && <p>Préparation de la vue 3D…</p>}
+        <button className="rond" aria-label={agrandissement} title={agrandissement} onClick={agrandir}>
+          <Icone nom={grand ? 'petit' : 'grand'} />
+        </button>
+      </div>
     </div>
   )
 }

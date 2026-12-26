@@ -1,5 +1,4 @@
 site/*.js linguist-generated=true whitespace=-blank-at-eol
 site/*.css linguist-generated=true
-*.wasm binary
 *.webp binary
 *.woff2 binary

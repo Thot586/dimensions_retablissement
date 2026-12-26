@@ -1,20 +1,22 @@
 export interface Etat {
-  choix: number
+  // Un bit par boule absente.
+  manque: number
   appui: boolean
-  instant: number
+  // Le plateau change de position d’un coup.
+  direct: boolean
 }
 
 export type Vue = {
   afficher(etat: Etat): void
   orienter(direction: -1 | 0 | 1): void
+  // Dessine une seule boule, ou le plateau vide avec -1. Sert à fabriquer les images fixes.
+  isoler(boule: number, manque: number, appui: boolean): void
   detruire(): void
 }
 
 export interface Commandes {
-  reperer?(x: number, y: number, visible: boolean): void
-  choisir(index: number): void
-  glisser(index: number, position: number): void
-  lacher(depart: number): void
+  reperer?(boule: number, x: number, y: number, rayon: number): void
+  basculer(boule: number): void
   secours(): void
 }
 

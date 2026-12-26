@@ -4,8 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "node outils/publier.mjs --dev",
-    "calcul": "cargo build --locked --manifest-path mecanique/Cargo.toml --release --target wasm32-unknown-unknown && node -e \"require(\\\"node:fs\\\").copyFileSync(\\\"mecanique/target/wasm32-unknown-unknown/release/mouvement.wasm\\\",\\\"public/mouvement.wasm\\\")\"",
-    "verifier": "tsc --noEmit && cargo test --manifest-path mecanique/Cargo.toml",
+    "verifier": "tsc --noEmit",
     "build": "npm run verifier && node outils/publier.mjs",
     "test": "node tests/parcours.mjs"
   },

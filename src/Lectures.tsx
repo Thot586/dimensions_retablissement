@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
+import { absente } from './equilibre'
 import { Icone } from './Icone'
+import { Images } from './Scene'
 import { dimensions, lectures, limite, references } from './texte'
 
 export type Panneau = 'modele' | 'sources'
@@ -15,31 +17,29 @@ function Modele() {
       </p>
       <h3>Comment utiliser la maquette ?</h3>
       <ol>
-        <li>Choisissez une dimension. Lisez l’exemple ou partez d’une situation que vous connaissez.</li>
+        <li>Chaque boule est une dimension du rétablissement.</li>
         <li>
-          Faites basculer le pilier. En cascade, un axe relie les quatre piliers. Ils se couchent et le
-          toit tombe.
+          Touchez une boule qui vous manque, sur la maquette ou dans la liste. Sa place reste visible, en
+          tirets. Le plateau penche.
         </li>
-        <li>
-          Au même instant, passez à « Avec un appui ». Deux tiges soutiennent le toit et le pilier bouge
-          seul. Vous pouvez rejouer la scène ou déplacer le curseur.
-        </li>
+        <li>Touchez « Ajouter un appui ». Le plateau se redresse. La place vide reste visible.</li>
+        <li>Touchez encore la boule pour la remettre.</li>
       </ol>
       <h3>Où s’arrête la comparaison ?</h3>
       <p>
-        {limite} Une personne peut par exemple retrouver du plaisir à travailler tout en entendant encore
-        des voix.
+        {limite} Par exemple, une personne retrouve du plaisir à travailler et entend encore des voix.
       </p>
       <p>
-        Ces deux scénarios sont inventés pour en discuter. La place des piliers et la vitesse des
-        mouvements n’indiquent ni ordre, ni importance, ni risque. Aucune étude citée ne permet de
-        prédire une chute ou de garantir l’effet d’une aide.
+        Une boule est là ou elle manque. Dans la vie, c’est souvent entre les deux. La pente du plateau
+        ne mesure pas un risque. L’appui est un exemple d’aide. Aucune étude citée ne garantit son effet.
       </p>
       <h3>Quatre questions pour en parler</h3>
       <ul>
         {dimensions.map((d) => (
           <li key={d.nom}>
             <strong>{d.nom}</strong> · {d.sens} <i>{d.question}</i>
+            <br />
+            Un exemple : « {d.exemple} »
           </li>
         ))}
       </ul>
@@ -92,8 +92,8 @@ function Sources() {
         >
           J. C. van der Stel (2012)
         </a>
-        , adapté par N. Franck et E. Gilliot (2017). La maquette propose une autre disposition pour
-        manipuler chaque pilier.
+        , adapté par N. Franck et E. Gilliot (2017). Le plateau qui penche et l’appui sont des choix de
+        cette page.
       </p>
       <ul>
         <li>Dr T. J. Félicien Fenohasina, psychiatre et développeur d’application web</li>
@@ -174,24 +174,34 @@ export function Lectures({
   )
 }
 
-export function Fiche({ chargement }: { chargement: boolean }) {
+export function Fiche({
+  manque,
+  appui,
+  chargement,
+}: {
+  manque: number
+  appui: boolean
+  chargement: boolean
+}) {
   return (
     <section className="fiche">
-      <h2>Les quatre dimensions du rétablissement</h2>
-      <p>Qu’est-ce qui compte pour moi aujourd’hui ?</p>
-      <div className="poses">
-        {['depart', 'chute', 'appui-0'].map((pose, i) => (
-          <figure key={pose}>
-            <img loading={chargement ? 'eager' : 'lazy'} src={'public/poses/' + pose + '.webp'} alt="" />
-            <figcaption>{['Au départ', 'En cascade', 'Avec un appui'][i]}</figcaption>
-          </figure>
+      <h2>Qu’est-ce qui me manque ?</h2>
+      <div className="cadre">
+        <Images manque={manque} appui={appui} differer={!chargement} />
+        {dimensions.map((d, i) => (
+          <div key={d.nom} className="etiquettes" data-choix={i}>
+            <span className="nom" data-manque={absente(manque, i)}>
+              {d.nom}
+            </span>
+          </div>
         ))}
       </div>
-      <p>Les deux scénarios sont des exemples. {limite}</p>
-      {dimensions.map((d) => (
-        <section key={d.nom}>
+      <p>{limite} Une boule en tirets est une boule qui manque.</p>
+      {dimensions.map((d, i) => (
+        <section key={d.nom} data-choix={i}>
           <h3>
-            {d.numero} · {d.nom}
+            {d.nom}
+            {absente(manque, i) && <span className="repere"> · Il manque</span>}
           </h3>
           <p>
             {d.sens} <i>{d.question}</i>

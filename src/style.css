@@ -80,8 +80,7 @@ figure {
 body {
   min-width: 300px;
 }
-button,
-input {
+button {
   font: inherit;
   color: inherit;
   cursor: pointer;
@@ -103,8 +102,7 @@ aside svg {
   flex: none;
 }
 button:focus-visible,
-a:focus-visible,
-input:focus-visible {
+a:focus-visible {
   outline: var(--focus);
   outline-offset: 3px;
 }
@@ -133,10 +131,7 @@ h3,
 header,
 .marque,
 nav,
-.barre,
-.lecteur,
-.tourner,
-.scenarios,
+.outils,
 aside,
 .entete-dialogue,
 .bas-dialogue,
@@ -168,8 +163,7 @@ nav .texte span {
   color: var(--petrole);
 }
 .texte:hover,
-.rond:hover,
-.scenarios button:hover {
+.rond:hover {
   color: #855b1c;
 }
 .rond {
@@ -194,60 +188,11 @@ main {
   text-align: center;
   align-self: start;
 }
-.barre {
-  justify-content: center;
-  position: relative;
-}
-.scenarios {
-  background: #efefe8;
-  border-radius: 32px;
-  padding: 4px;
-  border: 1px solid var(--filet);
-}
-.scenarios button {
-  padding: 0 19px;
-  font-size: 0.92rem;
-  font-weight: 550;
-  border-radius: 24px;
-  color: var(--secondaire);
-}
-.scenarios button[aria-pressed='true'] {
-  color: var(--clair);
-  background: var(--petrole);
-}
-.grandir {
-  position: absolute;
-  right: 0;
-}
 .plan {
   position: relative;
-  height: clamp(315px, min(36vw, 51svh), 565px);
+  height: clamp(330px, min(44vw, 62svh), 640px);
   isolation: isolate;
   margin: 4px 0 0;
-}
-.decor {
-  position: absolute;
-  z-index: -1;
-  inset: 1% 0 0;
-  background: radial-gradient(closest-side, #efe4c6a6 0%, #f5eedb99 53%, transparent);
-}
-.decor:before,
-.decor:after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 3%;
-  height: 94%;
-  aspect-ratio: 1;
-  border: 1px solid #bea36a42;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  mask-image: linear-gradient(to bottom, black 0%, #0007 60%, transparent 90%);
-}
-.decor:after {
-  height: 89%;
-  top: 5.5%;
-  border-style: dashed;
 }
 canvas,
 .fixe {
@@ -272,38 +217,6 @@ canvas:active {
   opacity: 0;
   pointer-events: none;
 }
-.centrer {
-  position: absolute;
-  top: 3px;
-  right: 0;
-}
-.tourner {
-  min-height: 44px;
-  justify-content: center;
-  gap: 14px;
-  color: var(--secondaire);
-}
-.tourner .rond {
-  border-color: transparent;
-  background: none;
-}
-.tourner .rond:hover {
-  border-color: var(--trait);
-}
-.geste {
-  font-weight: 450;
-  color: var(--secondaire);
-}
-.astuce {
-  padding: 10px 20px;
-  font-size: 0.95rem;
-}
-.lecteur {
-  gap: 20px;
-  margin: 17px auto 8px;
-  max-width: 670px;
-  padding: 0 6px;
-}
 .primaire {
   border: 2px solid #133032;
   background: var(--petrole);
@@ -315,23 +228,12 @@ canvas:active {
   white-space: nowrap;
   transition: transform 0.1s;
 }
-.lecteur .primaire {
-  min-width: 188px;
-}
 .primaire:hover {
   background: #22595a;
 }
 .primaire:active {
   transform: translate(2px, 2px);
   box-shadow: none;
-}
-input[type='range'] {
-  min-width: 50px;
-  width: 100%;
-  flex: 1;
-  margin: 0;
-  height: 44px;
-  accent-color: var(--petrole);
 }
 .legende {
   color: var(--secondaire);
@@ -382,22 +284,6 @@ h1 {
   position: relative;
   border: 1.5px solid transparent;
   border-radius: var(--arrondi);
-}
-.liste button:not([aria-pressed='true']):after {
-  content: '';
-  position: absolute;
-  bottom: -3px;
-  left: 15px;
-  right: 15px;
-  border-bottom: 1px solid var(--filet);
-}
-.liste button:has(+ [aria-pressed='true']):after,
-.liste button:last-child:after {
-  display: none;
-}
-.liste button[aria-pressed='true'] {
-  border-color: var(--couleur);
-  background: var(--pale);
 }
 .liste button:hover {
   background: var(--pale);
@@ -478,12 +364,11 @@ aside strong {
 .projeter .detail,
 .projeter .resume,
 .projeter .repere,
-.projeter .temoignage,
-.projeter .liste button:after {
+.projeter .temoignage {
   display: none;
 }
 .projeter .plan {
-  height: calc(100svh - 358px);
+  height: calc(100svh - 370px);
   min-height: 290px;
 }
 .projeter .liste {
@@ -588,7 +473,7 @@ blockquote {
     row-gap: 16px;
   }
   .plan {
-    height: clamp(285px, min(35vw, 48svh), 412px);
+    height: clamp(300px, min(40vw, 58svh), 440px);
   }
   .liste button {
     padding-block: 8px;
@@ -598,9 +483,6 @@ blockquote {
   }
   .temoignage {
     margin-top: 14px;
-  }
-  .lecteur {
-    margin-top: 9px;
   }
   .legende,
   .detail {
@@ -620,9 +502,6 @@ blockquote {
   .liste button {
     gap: 12px;
     padding-inline: 10px;
-  }
-  .scenarios button {
-    padding-inline: 13px;
   }
 }
 @media (max-width: 940px) {
@@ -648,11 +527,13 @@ blockquote {
     text-align: center;
     font-size: clamp(1.6rem, 6.6vw, 2rem);
   }
-  .intro {
-    display: none;
+  .explication .intro {
+    order: -1;
+    margin: -14px 0 0;
+    text-align: center;
   }
   .plan {
-    height: clamp(205px, 65vw, 465px);
+    height: clamp(240px, min(78vw, 46svh), 520px);
   }
   .liste {
     display: grid;
@@ -664,10 +545,6 @@ blockquote {
     gap: 8px;
     border-color: var(--filet);
     grid-template-columns: auto 1fr;
-  }
-  .repere,
-  .liste button:after {
-    display: none;
   }
   .liste strong {
     font-size: 1.025rem;
@@ -684,9 +561,6 @@ blockquote {
   .detail {
     justify-content: flex-start;
     margin: 0;
-  }
-  .lecteur {
-    margin: 8px auto 6px;
   }
   .legende {
     margin-top: 10px;
@@ -724,48 +598,8 @@ blockquote {
     padding: 14px 0;
     gap: 14px;
   }
-  .barre {
-    justify-content: space-between;
-    gap: 4px;
-  }
-  .scenarios {
-    padding: 2px;
-    max-width: calc(100% - 49px);
-    flex: 1;
-  }
-  .scenarios button {
-    padding: 0 6px;
-    gap: 5px;
-    font-size: 0.89rem;
-    flex: 1;
-    white-space: nowrap;
-  }
-  .scenarios button svg {
-    width: 18px;
-  }
-  .grandir {
-    position: static;
-  }
-  .centrer {
-    top: 0;
-  }
   .plan {
-    height: 66vw;
-    margin: 3px -6px -4px;
-  }
-  .tourner {
-    gap: 4px;
-  }
-  .lecteur {
-    gap: 12px;
-    padding: 0;
-  }
-  .lecteur .primaire {
-    min-width: 154px;
-    font-size: 0.94rem;
-    padding: 0 11px;
-    gap: 5px;
-    min-height: 46px;
+    margin: 0 -6px;
   }
   .legende {
     font-size: 0.96rem;
@@ -794,8 +628,7 @@ blockquote {
     padding: 5px 8px;
   }
   .projeter .plan {
-    height: 67vw;
-    min-height: 0;
+    min-height: 240px;
   }
   .projeter .liste {
     gap: 4px;
@@ -823,9 +656,6 @@ blockquote {
   nav .texte {
     font-size: 0.82rem;
   }
-  .scenarios button svg {
-    display: none;
-  }
 }
 @media (max-width: 365px) {
   nav .texte {
@@ -844,12 +674,6 @@ blockquote {
   .liste button {
     text-align: center;
     display: flex;
-  }
-  .scenarios button {
-    font-size: 0.8rem;
-  }
-  .lecteur {
-    gap: 6px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -883,19 +707,6 @@ blockquote {
     font-size: 21pt;
     margin: 0 0 5mm;
   }
-  .poses {
-    display: flex;
-    gap: 2%;
-    margin: 5mm 0;
-  }
-  .poses figure {
-    width: 32%;
-    text-align: center;
-    font-weight: 600;
-  }
-  .poses img {
-    max-width: 100%;
-  }
   .fiche section {
     break-inside: avoid;
   }
@@ -910,25 +721,6 @@ blockquote {
     font-size: 10pt;
   }
 }
-.badge {
-  position: absolute;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #fffaf0;
-  color: var(--couleur);
-  border: 2px solid #b78a40;
-  box-shadow: 0 2px 3px #24170940;
-}
-.badge[hidden],
-.scene:not([data-affichage='volume']) .badge {
-  display: none;
-}
 @media (min-width: 941px) {
   main {
     row-gap: clamp(12px, 2.1svh, 32px);
@@ -938,12 +730,12 @@ blockquote {
     padding-top: 12px;
   }
   .plan {
-    height: clamp(298px, min(36vw, 49svh), 565px);
+    height: clamp(320px, min(42vw, 60svh), 640px);
   }
 }
 @media (max-width: 940px) {
   aside {
-    order: 0;
+    order: 4;
   }
   .liste {
     order: 1;
@@ -959,31 +751,13 @@ blockquote {
     padding-top: 10px;
     gap: 8px;
   }
-  .badge {
-    width: 28px;
-    height: 28px;
-  }
-  .badge svg {
-    width: 17px;
-  }
 }
 @media (max-width: 560px) {
-  .badge {
-    width: 23px;
-    height: 23px;
-    border-width: 1px;
-  }
-  .badge svg {
-    width: 14px;
-  }
   .legende {
     margin-top: 7px;
   }
   aside strong {
     display: none;
-  }
-  .geste {
-    font-size: 0.9rem;
   }
   nav .texte {
     padding-inline: 3px;
@@ -1056,32 +830,6 @@ blockquote {
   .liste button:active {
     transform: translateY(2px);
   }
-  .tourner .rond {
-    box-shadow: none;
-  }
-  .scenarios {
-    border: 0;
-    border-radius: 13px;
-    background: var(--creux);
-    box-shadow:
-      inset 0 2px 5px rgb(58 42 14 / 0.26),
-      inset 0 0 0 1px rgb(58 42 14 / 0.13),
-      0 1px 0 #fff;
-    gap: 6px;
-    padding: 6px 6px 8px;
-  }
-  .scenarios button {
-    border-radius: 8px;
-    background: var(--ivoire);
-    color: #0f5a5e;
-    box-shadow: var(--touche);
-  }
-  .scenarios button[aria-pressed='true'] {
-    background: var(--email);
-    color: #fffefb;
-    transform: translateY(2px);
-    box-shadow: var(--choisie);
-  }
   .liste {
     gap: 9px;
   }
@@ -1090,9 +838,6 @@ blockquote {
     border-radius: 11px;
     background: var(--ivoire);
     box-shadow: var(--touche);
-  }
-  .liste button:after {
-    display: none;
   }
   .liste button:hover {
     background: linear-gradient(180deg, #fff, var(--pale));
@@ -1107,22 +852,163 @@ blockquote {
   }
 }
 @media screen and (max-width: 640px) {
-  .centrer {
-    right: 6px;
-  }
-  .lecteur {
-    margin-bottom: 10px;
-  }
 }
 @media (forced-colors: active) {
   .primaire,
   .rond,
-  .scenarios button,
   .liste button {
     border: 1px solid ButtonText;
   }
-  .scenarios button[aria-pressed='true'],
   .liste button[aria-pressed='true'] {
     border: 3px solid Highlight;
+  }
+}
+
+/* La maquette et les noms de ses boules */
+.cadre {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.scene:not([data-affichage='volume']) .cadre {
+  inset: 0 auto 0 50%;
+  aspect-ratio: 900 / 720;
+  container-type: size;
+  max-width: 100%;
+  margin: auto;
+  transform: translateX(-50%);
+}
+/* Places des noms sur les images fixes, données par outils/poses.mjs. */
+.etiquettes {
+  --x: 50%;
+  --y: 10.9%;
+  --r: 0px;
+  position: absolute;
+  left: var(--x);
+  top: calc(var(--y) - var(--r) - 5px);
+  transform: translate(-50%, -100%);
+}
+.etiquettes[data-choix='1'] {
+  --x: 21%;
+  --y: 8.9%;
+}
+.etiquettes[data-choix='2'] {
+  --y: 52.8%;
+  --r: 10.4cqw;
+}
+.etiquettes[data-choix='3'] {
+  --x: 79%;
+  --y: 8.9%;
+}
+.nom {
+  display: block;
+  padding: 1px 9px 3px;
+  border-radius: 7px;
+  background: var(--clair);
+  color: var(--couleur);
+  box-shadow:
+    0 1px 0 #c6b590,
+    0 0 0 1px #8a642030;
+  font: 600 1rem/1.25 var(--titre);
+  white-space: nowrap;
+}
+.nom[data-manque='true'] {
+  box-shadow: none;
+  outline: 2px dashed var(--couleur);
+}
+/* Le nom de la boule du devant se place à côté : au-dessus, il cacherait celle du centre. */
+.etiquettes[data-choix='2'] {
+  left: calc(var(--x) + var(--r) + 12px);
+  top: var(--y);
+  transform: translateY(-50%);
+}
+.outils {
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  margin-top: 6px;
+  color: var(--secondaire);
+  font-size: 0.95rem;
+}
+.expo .primaire {
+  margin-top: 12px;
+  min-width: 215px;
+}
+.expo .primaire[aria-disabled='true'] {
+  background: var(--creux);
+  color: #4c5a57;
+  box-shadow: inset 0 0 0 1px rgb(58 42 14 / 0.25);
+  text-shadow: none;
+  cursor: default;
+}
+.repere {
+  color: var(--couleur);
+  font: 600 0.95rem var(--titre);
+  white-space: nowrap;
+}
+@media screen {
+  .liste button[aria-pressed='true'] {
+    background: var(--clair);
+    box-shadow: none;
+    outline: 2px dashed var(--couleur);
+    outline-offset: -2px;
+    transform: none;
+  }
+  .liste button[aria-pressed='true']:focus-visible {
+    outline: var(--focus);
+    outline-offset: 3px;
+  }
+  .liste button[aria-pressed='true'] .medaille {
+    background: none;
+    border: 2px dashed var(--couleur);
+  }
+}
+@media (max-width: 940px) {
+  .liste .repere {
+    display: block;
+    grid-column: 2;
+    text-align: left;
+  }
+  .liste .repere:empty {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .nom {
+    font-size: 0.88rem;
+    padding: 0 6px 2px;
+  }
+  .outils {
+    margin-top: 2px;
+  }
+}
+@media print {
+  .fiche .cadre {
+    position: relative;
+    height: 80mm;
+    aspect-ratio: 900 / 720;
+    container-type: size;
+    margin: 4mm auto;
+  }
+  .fiche .repere {
+    font-size: 13pt;
+  }
+}
+@media (min-width: 941px) {
+  .explication {
+    align-self: start;
+  }
+}
+@media (max-width: 640px) {
+  .explication .intro {
+    margin-top: -8px;
+    font-size: 1rem;
+  }
+}
+@media (max-width: 365px) {
+  .liste button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
   }
 }

@@ -1,4 +1,4 @@
-"""Construit le plateau aux quatre boules. Chaque boule est faite de trois tranches."""
+"""Construit le plateau aux quatre boules, leurs places vides et les appuis."""
 
 import math
 from pathlib import Path
@@ -7,43 +7,17 @@ import sys
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from modele import FONT, PROJECT, Piece, axle, cylinder, lettering, material, slab, turned  # noqa: E402
+from pieces import FONT, PROJECT, Piece, lettering, material, slab, turned  # noqa: E402
 
 RAYON = 0.76
-COUPES = (-0.14, 0.30)
-JEU = 0.018
 CENTRE = 0.90
+SOL = -1.92
 # Le vécu personnel est au centre, comme dans la figure de Franck et Gilliot (2017).
 PLACES = ((0, -0.1, 0.50), (-2.12, -1.12, 0), (0, 2.28, 0), (2.12, -1.12, 0))
 
 
-def tranche(bas, haut):
-    """Profil d'une tranche de sphère aux arêtes adoucies."""
-    rayon = lambda y: math.sqrt(max(RAYON**2 - y * y, 0))
-    arete = 0.02
-    points = []
-    if bas > -RAYON:
-        points.append((bas, rayon(bas) - arete))
-    debut = bas + arete if bas > -RAYON else -RAYON
-    fin = haut - arete if haut < RAYON else RAYON
-    for i in range(13):
-        part = i / 12
-        if bas <= -RAYON or haut >= RAYON:
-            a, b = math.asin(debut / RAYON), math.asin(fin / RAYON)
-            y = RAYON * math.sin(a + (b - a) * part)
-        else:
-            y = debut + (fin - debut) * part
-        points.append((y, max(rayon(y), 0.004)))
-    if haut < RAYON:
-        points.append((haut, rayon(haut) - arete))
-    return points
-
-
-TRANCHES = ((-RAYON, COUPES[0] - JEU), (COUPES[0] + JEU, COUPES[1] - JEU), (COUPES[1] + JEU, RAYON))
-
-
 def tirets(piece, finish, y, rayon, x, z, nombre=22):
-    """Un cercle en tirets : la place d'une tranche absente."""
+    """Un cercle en tirets : la place d'une boule absente."""
     fil = 0.017
     for tiret in range(nombre):
         depart = math.tau * tiret / nombre
@@ -59,7 +33,7 @@ def tirets(piece, finish, y, rayon, x, z, nombre=22):
 
 
 def anneau(piece, finish, y, rayon, fil=0.013, pas=64):
-    """Un jonc fermé, sans fond : il ne cache pas la tranche."""
+    """Un jonc fermé, sans fond."""
     points = [
         ((rayon + fil * math.cos(t)) * math.cos(a), y + fil * math.sin(t),
          (rayon + fil * math.cos(t)) * math.sin(a))
@@ -72,26 +46,25 @@ def anneau(piece, finish, y, rayon, fil=0.013, pas=64):
     piece.add(points, faces, finish, True)
 
 
-def meridiens(piece, finish, bas, haut, x, z, nombre=8):
-    fil = 0.013
+def sphere(rayon):
+    return [(rayon * math.sin(a), max(rayon * math.cos(a), 0.004))
+            for a in (math.pi * (i / 32 - 0.5) for i in range(33))]
+
+
+def meridiens(piece, finish, nombre=8):
+    fil, tours = 0.013, 15
     for meridien in range(nombre):
         angle = math.tau * (meridien + 0.5) / nombre
-        a = math.asin(max(bas, -RAYON * 0.97) / RAYON)
-        b = math.asin(min(haut, RAYON * 0.97) / RAYON)
-        compte = max(2, round((b - a) * RAYON / 0.13))
-        for k in range(compte):
+        for k in range(tours):
             anneaux = []
             for pas in range(4):
-                latitude = a + (b - a) * (k + 0.2 + 0.6 * pas / 3) / compte
+                latitude = math.radians(76) * (2 * (k + 0.2 + 0.6 * pas / 3) / tours - 1)
                 r, y = RAYON * math.cos(latitude), RAYON * math.sin(latitude)
-                ring = []
-                for t in (math.tau * q / 6 for q in range(6)):
-                    hors, cote = fil * math.cos(t), fil * math.sin(t)
-                    ring.append((
-                        x + (r + hors) * math.cos(angle) - cote * math.sin(angle), y,
-                        z + (r + hors) * math.sin(angle) + cote * math.cos(angle),
-                    ))
-                anneaux.append(ring)
+                anneaux.append([
+                    ((r + fil * math.cos(t)) * math.cos(angle) - fil * math.sin(t) * math.sin(angle), y,
+                     (r + fil * math.cos(t)) * math.sin(angle) + fil * math.sin(t) * math.cos(angle))
+                    for t in (math.tau * q / 6 for q in range(6))
+                ])
             piece.loft(anneaux, finish)
 
 
@@ -150,28 +123,26 @@ def construire():
     plateau.build()
 
     for i, (x, z, h) in enumerate(PLACES):
-        y = h + CENTRE
-        axe = Piece(f"Axe{i}", (x, y, z))
-        cylinder(axe, gold, -RAYON - 0.02, RAYON - 0.12, 0.055, 0.010, segments=20)
-        for coupe in COUPES:
-            anneau(axe, gold, coupe, math.sqrt(RAYON**2 - coupe**2) - 0.013)
-        axe.build()
-        for k, (bas, haut) in enumerate(TRANCHES):
-            pleine = Piece(f"Pleine{i}{k}", (x, y, z))
-            turned(pleine, emaux[i], tranche(bas, haut), segments=64)
-            # La coupe est claire, comme celle d'un fruit : on voit qu'un morceau est parti.
-            for face, sens in ((bas, -1), (haut, 1)):
-                if abs(face) < RAYON:
-                    r = math.sqrt(RAYON**2 - face * face) - 0.05
-                    turned(pleine, pearl, sorted([(face - sens * 0.004, r), (face + sens * 0.005, r - 0.006)]), segments=56)
-            pleine.build()
-            vide = Piece(f"Vide{i}{k}", (x, y, z))
-            turned(vide, verres[i], tranche(bas, haut), segments=48)
-            for bord in (bas, haut):
-                if abs(bord) < RAYON:
-                    tirets(vide, encres[i], bord, math.sqrt(RAYON**2 - bord**2), 0, 0)
-            meridiens(vide, encres[i], bas, haut, 0, 0)
-            vide.build()
+        boule = Piece(f"Boule{i}", (x, h + CENTRE, z))
+        turned(boule, emaux[i], sphere(RAYON), segments=72)
+        anneau(boule, gold, 0, RAYON, 0.018, 96)
+        boule.build()
+        vide = Piece(f"Vide{i}", (x, h + CENTRE, z))
+        turned(vide, verres[i], sphere(RAYON), segments=48)
+        tirets(vide, encres[i], 0, RAYON, 0, 0)
+        meridiens(vide, encres[i])
+        vide.build()
+
+    # Quatre colonnettes posées au sol tiennent le bord du plateau. Leur hauteur part du sol.
+    appui = Piece("Appui", (0, SOL, 0))
+    haut = -0.235 - SOL
+    for x, z in ((-2.75, 1.62), (2.75, 1.62), (-2.75, -1.62), (2.75, -1.62)):
+        turned(appui, deep, [(0, 0.30), (0.03, 0.33), (0.10, 0.33), (0.13, 0.30)], x, z, 40)
+        turned(appui, gold, [
+            (0.125, 0.24), (0.16, 0.25), (0.20, 0.20), (0.26, 0.13), (haut - 0.30, 0.105),
+            (haut - 0.24, 0.13), (haut - 0.20, 0.13), (haut - 0.16, 0.11), (haut - 0.10, 0.20),
+            (haut - 0.05, 0.25), (haut - 0.01, 0.25), (haut, 0.23)], x, z, 40)
+    appui.build()
 
 
 if __name__ == "__main__":

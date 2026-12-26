@@ -9,16 +9,9 @@ const traits = {
   fermeture: 'M5 5l14 14m0-14L5 19',
   gauche: 'M15 5l-7 7 7 7',
   droite: 'M9 5l7 7-7 7',
-  lecture: 'M6 4v16l13-8z',
-  pause: 'M7 5h3v14H7zM14 5h3v14h-3z',
-  debut: 'M4 10a8.3 8.3 0 1 1 1.2 7M4 4v6h6',
-  appui: 'M3 5h18M5 19h14M8 5v14m8-14v14M8 15l8-8',
-  cascade: 'M3 6v13m5-13v13m3.5-12L14 19m2-10 5 10',
-  tourner: 'M6 8C0 10 0 16 10 17m-3-4 3 4-4 3M18 16c6-2 6-8-4-9m3 4-3-4 4-3',
+  appui: 'M3 6h18M6 10v9m12-9v9M4 20h4m8 0h4M12 17v-6m-3 3 3-3 3 3',
   vue: 'M12 3 2 8v9l10 5 10-5V8zM2 8l10 5 10-5M12 13v9',
   imprimer: 'M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6zM17 11h1',
-  plus: 'M5 12h14M12 5v14',
-  coche: 'M4 12l5 5L20 6',
   info: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18M12 11v5m0-9v.4',
   externe: 'M6 18 18 6M7 6h11v11',
   grand: 'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6',
@@ -30,7 +23,7 @@ export function Icone({ nom, taille = 22 }: { nom: keyof typeof traits; taille?:
       width={taille}
       height={taille}
       viewBox="0 0 24 24"
-      fill={nom === 'lecture' || nom === 'pause' ? 'currentColor' : 'none'}
+      fill="none"
       stroke="currentColor"
       strokeWidth="1.8"
       strokeLinecap="round"

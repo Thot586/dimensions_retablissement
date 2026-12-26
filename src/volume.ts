@@ -2,6 +2,7 @@ import {
   NeutralToneMapping,
   CanvasTexture,
   DirectionalLight,
+  Group,
   HemisphereLight,
   MathUtils,
   Mesh,
@@ -21,44 +22,33 @@ import {
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
-import temple from '../construction/temple.glb'
-import mouvement from '../public/mouvement.wasm'
+import boules from '../construction/boules.glb'
 import type { Commandes, Etat, Vue } from './contrat'
-
-type Mecanique = {
-  angle(i: number, choix: number, appui: number, t: number): number
-  hauteur(choix: number, appui: number, t: number): number
-  pente(choix: number, appui: number, t: number): number
-  renfort(appui: number, t: number): number
-}
+import { absente, places, posture } from './equilibre'
 
 // L'ombre de contact est fixe. Elle évite un second rendu du sol à chaque geste.
 function ombreAuSol() {
   const toile = document.createElement('canvas')
-  toile.width = 512
-  toile.height = 384
+  toile.width = toile.height = 256
   const pinceau = toile.getContext('2d')!
-  for (const [flou, opacite, dx, dy] of [
-    [24, 0.3, 8, 2],
-    [9, 0.38, 1, 1],
-    [3, 0.38, 0, 0],
-  ]) {
-    pinceau.shadowBlur = flou
-    pinceau.shadowColor = 'rgba(57,42,19,' + opacite + ')'
-    pinceau.shadowOffsetX = 600 + dx
-    pinceau.shadowOffsetY = dy
-    pinceau.fillRect(91 - 600, 96, 330, 192)
-  }
+  const fondu = pinceau.createRadialGradient(128, 128, 55, 128, 128, 126)
+  fondu.addColorStop(0, 'rgba(70,50,20,.5)')
+  fondu.addColorStop(0.35, 'rgba(70,50,20,.2)')
+  fondu.addColorStop(1, 'rgba(70,50,20,0)')
+  pinceau.fillStyle = fondu
+  pinceau.fillRect(0, 0, 256, 256)
   const mat = new MeshBasicMaterial({
     map: new CanvasTexture(toile),
     transparent: true,
     depthWrite: false,
   })
-  const plan = new Mesh(new PlaneGeometry(10.24, 7.68), mat)
+  const plan = new Mesh(new PlaneGeometry(6.9, 6.3), mat)
   plan.rotation.x = -Math.PI / 2
-  plan.position.set(0, -0.653, 0.965)
+  plan.position.set(0.05, -1.94, 0.1)
   return plan
 }
+
+const RAYON = 0.76
 
 function installerLumiere(scene: Scene, rendu: WebGLRenderer) {
   // Un seul calcul des reflets du studio. Le décor ne se dessine jamais à l'écran.
@@ -73,10 +63,10 @@ function installerLumiere(scene: Scene, rendu: WebGLRenderer) {
   fenetre.position.set(-4, 8, 5)
   fenetre.castShadow = true
   Object.assign(fenetre.shadow.camera, {
-    left: -4.8,
-    right: 4.8,
-    top: 4.8,
-    bottom: -4.8,
+    left: -5,
+    right: 5,
+    top: 5,
+    bottom: -5,
     near: 1,
     far: 20,
   })
@@ -99,11 +89,7 @@ function installerLumiere(scene: Scene, rendu: WebGLRenderer) {
 }
 
 async function installerVolume(toile: HTMLCanvasElement, commandes: Commandes): Promise<Vue> {
-  const [fichier, module] = await Promise.all([
-    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(temple.buffer, ''),
-    WebAssembly.instantiate(mouvement),
-  ])
-  const mecanique = module.instance.exports as unknown as Mecanique
+  const fichier = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(boules.buffer, '')
   const scene = new Scene()
   const objet = fichier.scene
   const piece = (nom: string) => {
@@ -111,24 +97,54 @@ async function installerVolume(toile: HTMLCanvasElement, commandes: Commandes): 
     if (!p) throw new Error('Pièce manquante ' + nom)
     return p
   }
-  const piliers = [0, 1, 2, 3].map((i) => piece('Pilier' + i))
-  const fronton = piece('Fronton'),
-    renfort = piece('Renfort')
+  const pied = piece('Pied'),
+    plateau = piece('Plateau')
+  const appui = piece('Appui')
+  const jeu = places.map((_, i) => ({
+    pleine: piece('Boule' + i),
+    vide: piece('Vide' + i),
+    teintes: [] as MeshStandardMaterial[],
+    verres: [] as MeshStandardMaterial[],
+  }))
   const sol = ombreAuSol()
   scene.add(objet, sol)
-  const tints: MeshStandardMaterial[][] = piliers.map((p) => {
-    const couleurs: MeshStandardMaterial[] = []
-    p.traverse((m) => {
-      if (m instanceof Mesh && m.material.name.startsWith('Émail')) couleurs.push(m.material)
-    })
-    return couleurs
-  })
   objet.traverse((m) => {
     if (m instanceof Mesh) {
-      m.castShadow = true
-      m.receiveShadow = true
+      const dessin = m.material.name.startsWith('Encre') || m.material.name.startsWith('Verre')
+      m.castShadow = !dessin
+      m.receiveShadow = !dessin
     }
   })
+  for (const support of [pied, plateau])
+    support.traverse((m) => {
+      // Matières propres au support, pour l'effacer seul dans isoler().
+      if (m instanceof Mesh) m.material = m.material.clone()
+    })
+  for (const t of jeu) {
+    // Chaque boule a sa matière : elle seule s'éclaire au survol.
+    t.pleine.traverse((m) => {
+      if (m instanceof Mesh && m.material.name.startsWith('Émail')) {
+        m.material = m.material.clone()
+        t.teintes.push(m.material)
+      }
+    })
+    t.vide.traverse((m) => {
+      if (m instanceof Mesh && m.material.name.startsWith('Verre')) {
+        m.material = m.material.clone()
+        m.material.transparent = true
+        m.material.depthWrite = false
+        t.verres.push(m.material)
+      }
+    })
+  }
+  appui.scale.y = 0
+  appui.visible = false
+  // Le plateau et les boules tournent ensemble autour de la rotule, à l'origine.
+  const bascule = new Group()
+  objet.add(bascule)
+  objet.updateMatrixWorld()
+  for (const p of [plateau, ...jeu.flatMap((t) => [t.pleine, t.vide])]) bascule.attach(p)
+
   const rendu = new WebGLRenderer({
     canvas: toile,
     antialias: true,
@@ -137,10 +153,9 @@ async function installerVolume(toile: HTMLCanvasElement, commandes: Commandes): 
   })
   const ranger = installerLumiere(scene, rendu)
   const camera = new OrthographicCamera(-4, 4, 3, -3, 0.1, 60)
-  const visee = new Vector3(0, 1.35, 0.72)
-  const angleInitial = 0.275,
-    hauteurInitiale = 0.335
-  let azimut = angleInitial,
+  const visee = new Vector3(0, 0.16, 0)
+  const hauteurInitiale = 0.56
+  let azimut = 0,
     hauteur = hauteurInitiale
   let visible = true,
     supprime = false,
@@ -150,46 +165,56 @@ async function installerVolume(toile: HTMLCanvasElement, commandes: Commandes): 
   let dernier: Etat | undefined
   const signal = new AbortController()
   const { signal: ecoute } = signal
-  let dernierDessin = 0,
-    lenteurs = 0,
-    simplifier = false
   const position = new Vector3()
+
   function peindre() {
     if (!visible || supprime) return
-    if (dernier && commandes.reperer) {
-      position.set(0, 1.22, 0)
-      piliers[dernier.choix].localToWorld(position).project(camera)
-      commandes.reperer(
-        ((position.x + 1) * largeurAvant) / 2,
-        ((1 - position.y) * hauteurAvant) / 2,
-        Math.abs(Math.cos(azimut)) > 0.36 && (Math.cos(azimut) > 0 || dernier.instant < 0.08),
-      )
-    }
-    // Deux trames lentes consécutives déclenchent un rendu plus léger pendant le geste.
-    const maintenant = performance.now()
-    const delai = maintenant - dernierDessin
-    dernierDessin = maintenant
-    const mouvement = dernier && dernier.instant > 0 && dernier.instant < 1
-    if (!mouvement) lenteurs = 0
-    else if (delai > 65 && delai < 4000) lenteurs++
-    if (lenteurs >= 2) simplifier = true
-    const leger = Boolean(simplifier && mouvement)
-    if (rendu.shadowMap.enabled === leger) {
-      rendu.shadowMap.enabled = !leger
-      rendu.shadowMap.needsUpdate = true
-      if (leger) rendu.setPixelRatio(Math.min(1, Math.sqrt(150000 / (largeurAvant * hauteurAvant))))
-      else rendu.setPixelRatio(densite())
+    if (commandes.reperer) {
+      const rayon = (RAYON * largeurAvant) / (camera.right - camera.left)
+      jeu.forEach((t, i) => {
+        t.pleine.getWorldPosition(position).project(camera)
+        commandes.reperer!(
+          i,
+          ((position.x + 1) * largeurAvant) / 2,
+          ((1 - position.y) * hauteurAvant) / 2,
+          rayon,
+        )
+      })
     }
     rendu.render(scene, camera)
   }
+  let avant = 0
   function dessiner() {
     if (!visible || supprime || trace) return
-    trace = requestAnimationFrame(() => {
+    trace = requestAnimationFrame((maintenant) => {
       trace = 0
+      const encore = incliner(Math.min(120, maintenant - avant))
+      avant = maintenant
       peindre()
+      if (encore) dessiner()
     })
   }
-  // Cadrage commun à toutes les poses, sans zoom brusque à la chute.
+  // Le plateau rejoint sa position en une demi-seconde environ, puis le dessin s'arrête.
+  function incliner(delai: number) {
+    if (!dernier) return false
+    const but = posture(dernier.manque, dernier.appui)
+    const leve = Number(dernier.appui)
+    const dx = but.x - bascule.rotation.x,
+      dz = but.z - bascule.rotation.z,
+      dy = but.y - bascule.position.y,
+      da = leve - appui.scale.y
+    if (!dx && !dz && !dy && !da) return false
+    const fini = dernier.direct || Math.hypot(dx, dz, dy, da) < 0.0015
+    const part = fini ? 1 : 1 - Math.exp(-Math.max(delai, 8) / 110)
+    bascule.rotation.x = fini ? but.x : bascule.rotation.x + dx * part
+    bascule.rotation.z = fini ? but.z : bascule.rotation.z + dz * part
+    bascule.position.y = fini ? but.y : bascule.position.y + dy * part
+    appui.scale.y = fini ? leve : appui.scale.y + da * part
+    appui.visible = appui.scale.y > 0.02
+    objet.updateMatrixWorld()
+    rendu.shadowMap.needsUpdate = true
+    return !fini
+  }
   function densite() {
     return Math.min(
       Math.max(window.devicePixelRatio || 1, 1.25),
@@ -200,9 +225,6 @@ async function installerVolume(toile: HTMLCanvasElement, commandes: Commandes): 
   function cadrer() {
     const { clientWidth: w, clientHeight: h } = toile
     if (!w || !h) return
-    const ratio = w / h
-    visee.y = 1.35 + 0.24 * (1 - Math.cos(azimut))
-
     const redimensionner = w !== largeurAvant || h !== hauteurAvant
     if (redimensionner) {
       largeurAvant = w
@@ -210,63 +232,53 @@ async function installerVolume(toile: HTMLCanvasElement, commandes: Commandes): 
       rendu.setPixelRatio(densite())
       rendu.setSize(w, h, false)
     }
-    const largeur = Math.max(
-      8.45,
-      ratio * (6.04 + Math.max(0, hauteur - 0.34) * 2.8 + Math.abs(Math.sin(azimut)) * 0.34),
-    )
-    camera.left = -largeur / 2
-    camera.right = largeur / 2
-    camera.top = largeur / ratio / 2
-    camera.bottom = -camera.top
-    camera.position.setFromSphericalCoords(15, Math.PI / 2 - hauteur, azimut).add(visee)
+    // Au-dessus des boules, la place des noms.
+    const etiquettes = w > 560 ? 62 : 34
+    const cos = Math.cos(hauteur),
+      sin = Math.sin(hauteur)
+    const bas = 2.08 * cos + 2.72 * sin + 0.2
+    const haut = 1.5 * cos + (1.12 + 2.12 * Math.abs(Math.sin(azimut))) * sin + 0.12
+    const unite = Math.min(w / 7.3, (h - etiquettes) / (bas + haut))
+    camera.left = -w / unite / 2
+    camera.right = -camera.left
+    camera.bottom = -bas - Math.max(0, h - etiquettes - (bas + haut) * unite) / unite / 2
+    camera.top = camera.bottom + h / unite
+    camera.position.setFromSphericalCoords(18, Math.PI / 2 - hauteur, azimut).add(visee)
     camera.lookAt(visee)
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld()
     // Le redimensionnement a effacé le tampon. Repeindre avant la prochaine présentation.
-    if (redimensionner && dernier) {
-      cancelAnimationFrame(trace)
-      trace = 0
-      peindre()
-    } else dessiner()
+    if (redimensionner && dernier) peindre()
+    dessiner()
   }
-  function orienter(sens: -1 | 0 | 1) {
-    if (sens === 0) {
-      azimut = angleInitial
-      hauteur = hauteurInitiale
-    } else azimut += (sens * Math.PI) / 8
+  function tourner(a: number, h: number) {
+    // La vue reste devant : les noms ne se croisent pas.
+    azimut = MathUtils.clamp(a, -0.6, 0.6)
+    hauteur = MathUtils.clamp(h, 0.36, 0.86)
     cadrer()
   }
   let survol = -1
-  function eclairer() {
-    tints.forEach((groupe, i) =>
-      groupe.forEach((m) => {
+  function eclairer(index: number) {
+    if (survol === index) return
+    survol = index
+    jeu.forEach((t, i) => {
+      for (const m of t.teintes) {
         m.emissive.copy(m.color)
-        m.emissiveIntensity = i === survol ? 0.42 : i === dernier?.choix ? 0.13 : 0
-      }),
-    )
+        m.emissiveIntensity = i === survol ? 0.3 : 0
+      }
+      for (const m of t.verres) m.opacity = i === survol ? 0.42 : 0.16
+    })
     dessiner()
   }
-  function afficher(etat: Etat) {
-    const { choix, instant: t, appui } = etat
-    if (dernier?.choix === choix && dernier.instant === t && dernier.appui === appui) return
-    const aide = Number(appui)
-    piliers.forEach((p, i) => {
-      p.rotation.x = mecanique.angle(i, choix, aide, t)
+  function montrer(manque: number) {
+    jeu.forEach((t, i) => {
+      t.vide.visible = absente(manque, i)
+      t.pleine.visible = !t.vide.visible
     })
-    fronton.position.y = mecanique.hauteur(choix, aide, t)
-    fronton.rotation.z = mecanique.pente(choix, aide, t)
-    const niveau = mecanique.renfort(aide, t)
-    renfort.visible = niveau > 0
-    renfort.scale.y = niveau
-    objet.updateMatrixWorld()
     rendu.shadowMap.needsUpdate = true
-    const changement = dernier?.choix !== choix
-    dernier = etat
-    if (changement) eclairer()
-    dessiner()
   }
 
-  const rayon = new Raycaster(),
+  const viseur = new Raycaster(),
     souris = new Vector2()
   function trouver(e: PointerEvent) {
     const rect = toile.getBoundingClientRect()
@@ -274,42 +286,20 @@ async function installerVolume(toile: HTMLCanvasElement, commandes: Commandes): 
       ((e.clientX - rect.left) / rect.width) * 2 - 1,
       1 - ((e.clientY - rect.top) / rect.height) * 2,
     )
-    rayon.setFromCamera(souris, camera)
-    const cible = rayon
-      .intersectObject(objet, true)
-      .find((c) => c.object.parent?.visible !== false)?.object
-    for (let n: Object3D | undefined | null = cible; n; n = n.parent) {
-      const index = piliers.indexOf(n)
+    viseur.setFromCamera(souris, camera)
+    const visibles = [pied, plateau, ...jeu.map((t) => (t.vide.visible ? t.vide : t.pleine))]
+    for (let n: Object3D | null = viseur.intersectObjects(visibles, true)[0]?.object; n; n = n.parent) {
+      const index = jeu.findIndex((t) => t.pleine === n || t.vide === n)
       if (index !== -1) return index
     }
     return -1
   }
-  type Geste = {
-    id: number
-    x: number
-    y: number
-    index: number
-    h: number
-    a: number
-    t: number
-    bouge: boolean
-  }
-  let geste: Geste | undefined
+  let geste: { id: number; x: number; y: number; a: number; h: number; bouge: boolean } | undefined
   toile.addEventListener(
     'pointerdown',
     (e) => {
       if (e.button !== 0 || geste) return
-      const index = trouver(e)
-      geste = {
-        id: e.pointerId,
-        x: e.clientX,
-        y: e.clientY,
-        a: azimut,
-        h: hauteur,
-        index,
-        t: index === dernier?.choix ? dernier.instant : 0,
-        bouge: false,
-      }
+      geste = { id: e.pointerId, x: e.clientX, y: e.clientY, a: azimut, h: hauteur, bouge: false }
       toile.setPointerCapture(e.pointerId)
     },
     { signal: ecoute },
@@ -319,52 +309,31 @@ async function installerVolume(toile: HTMLCanvasElement, commandes: Commandes): 
     (e) => {
       if (!geste) {
         const cible = trouver(e)
-        if (survol !== cible) {
-          survol = cible
-          toile.style.cursor = cible === -1 ? 'grab' : 'pointer'
-          eclairer()
-        }
+        toile.style.cursor = cible === -1 ? 'grab' : 'pointer'
+        eclairer(cible)
         return
       }
       if (e.pointerId !== geste.id) return
       const dx = e.clientX - geste.x,
         dy = e.clientY - geste.y
       if (!geste.bouge && Math.hypot(dx, dy) < 6) return
-      if (!geste.bouge && Math.abs(dx) > Math.abs(dy)) geste.index = -1
       geste.bouge = true
-      if (geste.index === -1) {
-        azimut = geste.a - (dx * 5) / toile.clientWidth
-        hauteur = MathUtils.clamp(geste.h + (dy * 2) / toile.clientHeight, 0.06, 1.14)
-        cadrer()
-      } else {
-        commandes.glisser(geste.index, MathUtils.clamp(geste.t + dy / (toile.clientHeight * 0.52), 0, 1))
-      }
+      tourner(geste.a - (dx * 3) / toile.clientWidth, geste.h + (dy * 2) / toile.clientHeight)
     },
     { signal: ecoute },
   )
   function terminer(e: PointerEvent) {
     if (!geste || geste.id !== e.pointerId) return
-    const fin = geste
+    const { bouge } = geste
     geste = undefined
-    if (fin.index !== -1 && e.type === 'pointerup') {
-      if (!fin.bouge) commandes.choisir(fin.index)
-      else commandes.lacher(fin.t)
-    }
-    survol = -1
-    eclairer()
+    if (bouge || e.type !== 'pointerup') return
+    const cible = trouver(e)
+    if (cible !== -1) commandes.basculer(cible)
+    if (e.pointerType !== 'mouse') eclairer(-1)
   }
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const)
     toile.addEventListener(type, terminer, { signal: ecoute })
-  toile.addEventListener(
-    'pointerleave',
-    () => {
-      if (survol !== -1) {
-        survol = -1
-        eclairer()
-      }
-    },
-    { signal: ecoute },
-  )
+  toile.addEventListener('pointerleave', () => eclairer(-1), { signal: ecoute })
   toile.addEventListener('webglcontextlost', commandes.secours, { signal: ecoute })
   const taille = new ResizeObserver(cadrer)
   taille.observe(toile)
@@ -373,10 +342,38 @@ async function installerVolume(toile: HTMLCanvasElement, commandes: Commandes): 
     if (visible) dessiner()
   })
   observer.observe(toile)
+  eclairer(-2)
   cadrer()
   return {
-    afficher,
-    orienter,
+    afficher(etat) {
+      if (dernier?.manque === etat.manque && dernier.appui === etat.appui) {
+        dernier = etat
+        return
+      }
+      dernier = etat
+      montrer(etat.manque)
+      dessiner()
+    },
+    orienter(sens) {
+      if (sens === 0) tourner(0, hauteurInitiale)
+      else tourner(azimut + sens * 0.3, hauteur)
+    },
+    isoler(boule, manque, soutenu) {
+      montrer(manque)
+      appui.scale.y = 1
+      appui.visible = soutenu && boule === -1
+      objet.updateMatrixWorld()
+      sol.visible = boule === -1
+      jeu.forEach((t, i) => {
+        if (i !== boule) t.pleine.visible = t.vide.visible = false
+      })
+      // Le support cache le bas de la boule sans être dessiné.
+      for (const p of [pied, plateau])
+        p.traverse((m) => {
+          if (m instanceof Mesh) m.material.colorWrite = boule === -1
+        })
+      peindre()
+    },
     detruire() {
       supprime = true
       cancelAnimationFrame(trace)

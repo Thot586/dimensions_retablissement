@@ -6,10 +6,10 @@ import { gzipSync } from 'node:zlib'
 const developper = process.argv.includes('--dev')
 mkdirSync('construction', { recursive: true })
 // On conserve le GLB source localement. Seule sa version comprimée est distribuée.
-if (!existsSync('public/temple.glb') || process.argv.includes('--blender')) {
+if (!existsSync('public/boules.glb') || process.argv.includes('--blender')) {
   execFileSync(
     'blender',
-    ['-b', '--factory-startup', '-t', '6', '--python-exit-code', '1', '--python', 'atelier/modele.py'],
+    ['-b', '--factory-startup', '-t', '6', '--python-exit-code', '1', '--python', 'atelier/boules.py'],
     { stdio: 'inherit' },
   )
 }
@@ -18,9 +18,9 @@ execFileSync(
   [
     'node_modules/gltfpack/cli.js',
     '-i',
-    'public/temple.glb',
+    'public/boules.glb',
     '-o',
-    'construction/temple.glb',
+    'construction/boules.glb',
     '-kn',
     '-km',
     '-cc',
@@ -35,7 +35,7 @@ const options = {
   minify: !developper,
   charset: 'utf8',
   define: { 'process.env.NODE_ENV': JSON.stringify(developper ? 'development' : 'production') },
-  loader: { '.glb': 'binary', '.wasm': 'binary' },
+  loader: { '.glb': 'binary' },
   external: ['../public/*woff2'],
   outdir: 'site',
   legalComments: 'eof',

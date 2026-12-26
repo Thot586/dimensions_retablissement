@@ -92,24 +92,30 @@ async function textes() {
   const p = await demarrer(true)
   for (const largeur of [320, 360, 375, 390, 430, 560, 640, 768, 930, 941, 1024, 1280, 1440])
     await verifier(p, largeur, 844)
+  const boules = p.locator('.liste button')
+  const images = () => p.locator('.scene .fixe').evaluateAll((l) => l.map((i) => i.getAttribute('src')))
+  await bouton(p, 'Ajouter un appui').press('Enter')
+  assert.equal(await p.locator('.expo .primaire').getAttribute('aria-pressed'), 'false')
   for (let i = 0; i < 4; i++) {
-    await p.locator('.liste button').nth(i).focus()
+    await boules.nth(i).focus()
     await p.keyboard.press('Enter')
-    assert.equal(await p.locator('.liste button').nth(i).getAttribute('aria-pressed'), 'true')
-    await bouton(p, 'Voir l’effet').focus()
+    assert.equal(await boules.nth(i).getAttribute('aria-pressed'), 'true')
+    assert.match(await boules.nth(i).innerText(), /Il manque/)
+    assert((await images()).includes('public/poses/vide-' + i + '.webp'))
+    const exemple = await p.locator('.temoignage p').innerText()
+    await bouton(p, 'Ajouter un appui').focus()
     await p.keyboard.press('Space')
-    assert.match(await p.locator('.legende').innerText(), /toit tombe/)
-    assert.match(await p.locator('.fixe').getAttribute('src'), /chute/)
-    await bouton(p, 'Avec un appui').click()
-    assert.match(await p.locator('.fixe').getAttribute('src'), new RegExp('appui-' + i))
-    assert.match(await p.locator('.legende').innerText(), /en place/)
-    await p.getByRole('slider').press('Home')
-    await p.getByRole('slider').press('ArrowRight')
-    assert.equal(await p.getByRole('slider').inputValue(), '50')
-    await bouton(p, 'En cascade').click()
-    assert.equal(await p.getByRole('slider').inputValue(), '50')
-    await bouton(p, 'Remettre les piliers debout').click()
+    assert((await images()).includes('public/poses/appui.webp'))
+    assert((await images()).includes('public/poses/vide-' + i + '.webp'), 'La place vide reste visible')
+    assert.match(await p.locator('.legende').innerText(), /plateau droit/)
+    assert.notEqual(await p.locator('.temoignage p').innerText(), exemple)
+    await boules.nth(i).press('Space')
+    assert.equal(await p.locator('.temoignage').count(), 0)
+    assert((await images()).includes('public/poses/plateau.webp'))
   }
+  await boules.nth(0).click()
+  await boules.nth(3).click()
+  for (const largeur of [320, 360, 390, 768, 1280]) await verifier(p, largeur, 844)
   await verifier(p, 390, 844)
   await examiner(p, 'Mobile sans 3D')
   await bouton(p, 'Le modèle').click()
@@ -124,59 +130,64 @@ async function textes() {
   assert(await bouton(p, 'Agrandir la maquette').isVisible())
   await p.pdf({ path: chemin + 'fiche.pdf', preferCSSPageSize: true, printBackground: true })
   await p.close()
-  console.log('13 largeurs, navigation, dialogues, clavier et 8 scénarios en images vérifiés.')
+  console.log('13 largeurs, navigation, dialogues, clavier et 8 états en images vérifiés.')
 }
 
 async function scene() {
   const p = await demarrer()
-  const attendre = () => p.waitForFunction(() => document.querySelector('.badge').style.transform !== '')
-  await attendre()
-  await capture(p, 'debout')
   await examiner(p, 'Scène 3D')
-  const avant = await p.evaluate(() => window.dessins)
-  await p.waitForTimeout(500)
-  assert.equal(await p.evaluate(() => window.dessins), avant, 'Rendu au repos')
-  console.log('Aucun dessin 3D en 500 ms au repos.')
-  const medaille = p.locator('.badge')
-  const centre = await medaille.boundingBox()
-  const x = centre.x + centre.width / 2,
-    y = centre.y + centre.height / 2
+  await capture(p, 'entier')
+  const repos = async (quand) => {
+    // Le mouvement doit finir seul, puis plus aucun dessin pendant 500 ms.
+    for (let essai = 0; essai < 20; essai++) {
+      const avant = await p.evaluate(() => window.dessins)
+      await p.waitForTimeout(500)
+      if ((await p.evaluate(() => window.dessins)) === avant) return
+    }
+    assert.fail('Rendu au repos ' + quand)
+  }
+  await repos('au départ')
+  const boules = p.locator('.liste button')
+  // Le centre d'une boule se déduit de la place de son nom.
+  const centre = (i) =>
+    p.evaluate((i) => {
+      const cadre = document.querySelector('canvas').getBoundingClientRect()
+      const style = document.querySelectorAll('.etiquettes')[i].style
+      return [
+        cadre.x + parseFloat(style.getPropertyValue('--x')),
+        cadre.y + parseFloat(style.getPropertyValue('--y')),
+      ]
+    }, i)
+  for (let i = 0; i < 4; i++) {
+    await p.mouse.click(...(await centre(i)))
+    assert.equal(await boules.nth(i).getAttribute('aria-pressed'), 'true', 'Boule ' + i)
+    assert.match(await p.locator('.legende').innerText(), i ? /penche/ : /descend/)
+    await repos('boule ' + i)
+    if (i === 3) await capture(p, 'manque')
+    await bouton(p, 'Ajouter un appui').click()
+    assert.match(await p.locator('.legende').innerText(), /plateau droit/)
+    await repos('appui ' + i)
+    if (i === 3) await capture(p, 'appui')
+    await p.mouse.click(...(await centre(i)))
+    assert.equal(await boules.nth(i).getAttribute('aria-pressed'), 'false')
+    await repos('retour ' + i)
+  }
+  // Glisser tourne la vue et n'enlève rien.
+  const [x, y] = await centre(1)
   await p.mouse.move(x, y)
   await p.mouse.down()
-  await p.mouse.move(x, y + 60)
-  await p.waitForFunction(() => Number(document.querySelector('input').value) > 0)
+  await p.mouse.move(x + 90, y + 10, { steps: 4 })
   await p.mouse.up()
-  await p.getByRole('button', { name: 'Rejouer', exact: true }).waitFor()
-  await capture(p, 'cascade')
-  await bouton(p, 'Avec un appui').click()
-  assert.equal(await p.getByRole('slider').inputValue(), '1000')
-  await capture(p, 'soutien')
-  // Un geste de retour à mi-course doit laisser la maquette à cet endroit.
-  const bas = await medaille.boundingBox()
-  await p.mouse.move(bas.x + bas.width / 2, bas.y + bas.height / 2)
-  await p.mouse.down()
-  await p.mouse.move(bas.x + bas.width / 2, bas.y - 70)
-  await p.mouse.up()
-  await p.getByRole('button', { name: 'Reprendre', exact: true }).waitFor()
-  const arret = await p.getByRole('slider').inputValue()
-  await p.waitForTimeout(300)
-  assert.equal(await p.getByRole('slider').inputValue(), arret)
+  assert.equal(await p.locator('.liste [aria-pressed=true]').count(), 0)
+  assert.notEqual(Math.round((await centre(1))[0]), Math.round(x))
   await bouton(p, 'Tourner à gauche').click()
   await bouton(p, 'Recentrer la vue').click()
-  await p.emulateMedia({ reducedMotion: 'reduce' })
-  for (let i = 0; i < 4; i++) {
-    await p.locator('.liste button').nth(i).click()
-    await bouton(p, 'Remettre les piliers debout').click()
-    for (const action of ['En cascade', 'Avec un appui']) {
-      await bouton(p, action).click()
-      await bouton(p, 'Voir l’effet').click()
-      assert.equal(await p.getByRole('slider').inputValue(), '1000')
-      await bouton(p, 'Au départ').click()
-    }
-  }
-  await bouton(p, 'En cascade').click()
+  await repos('recentré')
+  assert.equal(Math.round((await centre(1))[0]), Math.round(x))
+  await boules.nth(3).click()
   await verifier(p, 390, 844)
   await p.mouse.move(0, 0)
+  await repos('mobile')
   await capture(p, 'mobile')
   await p.evaluate(() =>
     document
@@ -186,11 +197,8 @@ async function scene() {
       .loseContext(),
   )
   await p.waitForSelector('[data-affichage=images]')
-  await bouton(p, 'Voir l’effet').click()
-  assert.match(await p.locator('.legende').innerText(), /toit tombe/)
-  console.log(
-    '3D, glisser, lecture, 8 combinaisons en mouvement réduit, repos et perte de contexte vérifiés.',
-  )
+  assert.equal(await p.locator('.scene .fixe[src*=vide-3]').count(), 1)
+  console.log('3D, boules touchées, appui, rotation, repos et perte de contexte vérifiés.')
   await p.close()
 }
 try {

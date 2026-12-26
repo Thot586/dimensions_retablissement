@@ -1,1 +1,10 @@
 .claude/
+
+node_modules/
+construction/
+mecanique/target/
+*.blend[0-9]
+__pycache__/
+test-results/
+public/temple.glb
+atelier/*.blend

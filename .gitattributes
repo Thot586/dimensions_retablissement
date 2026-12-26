@@ -1,0 +1,5 @@
+site/*.js linguist-generated=true
+site/*.css linguist-generated=true
+*.wasm binary
+*.webp binary
+*.woff2 binary

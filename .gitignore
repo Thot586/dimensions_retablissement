@@ -7,4 +7,5 @@ mecanique/target/
 __pycache__/
 test-results/
 public/temple.glb
+public/boules.glb
 atelier/*.blend

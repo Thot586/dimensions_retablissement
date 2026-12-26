@@ -4,7 +4,7 @@ Une maquette à manipuler en groupe pour parler du rétablissement en santé men
 
 | Au départ | En cascade | Avec un appui |
 | :---: | :---: | :---: |
-| ![Les quatre piliers soutiennent le fronton](public/poses/depart.webp) | ![Les piliers reliés se couchent et le fronton descend](public/poses/chute.webp) | ![Deux tiges maintiennent le fronton pendant que le premier pilier s’incline](public/poses/appui-0.webp) |
+| ![Les quatre piliers soutiennent le fronton](public/poses/depart.webp) | ![Les piliers reliés se couchent et le fronton descend](public/poses/chute.webp) | ![Deux tiges maintiennent le fronton pendant que le premier pilier se couche](public/poses/appui-0.webp) |
 
 ## Essayer
 

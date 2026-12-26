@@ -312,8 +312,13 @@ def build_column(index, enamel, gold, deep):
     turned(column, gold, [
         (2.278, 0.334), (2.302, 0.357), (2.336, 0.357),
         (2.352, 0.343), (2.363, 0.331), (2.375, 0.334),
-        (2.388, 0.348), (2.400, 0.348),
+        (2.388, 0.348), (2.400, 0.340), (2.400, 0.268), (2.384, 0.256),
     ])
+    # Le lit d'attente, visible quand le pilier est couché : une pastille d'émail
+    # et, au centre, la mortaise du goujon. Rien ne dépasse 2.400, où pose le toit.
+    turned(column, enamel, [(2.380, 0.246), (2.392, 0.246), (2.396, 0.240)])
+    turned(column, gold, [(2.392, 0.090), (2.398, 0.086)])
+    turned(column, deep, [(2.394, 0.062), (2.399, 0.060)])
     return column.build()
 
 
@@ -407,8 +412,8 @@ def build_model(font_path):
     enamels = [
         material(name, color, 0.06, 0.30)
         for name, color in [
-            ("Émail jade", "268875"), ("Émail corail", "D55D49"),
-            ("Émail ocre", "D79B38"), ("Émail bleu profond", "3672A3"),
+            ("Émail jade", "4A8273"), ("Émail terre cuite", "B96F5B"),
+            ("Émail paille", "D3B46E"), ("Émail bleu ardoise", "587C98"),
         ]
     ]
     font = bpy.data.fonts.load(str(font_path))

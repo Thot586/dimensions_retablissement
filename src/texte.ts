@@ -107,3 +107,26 @@ export const references = [
       'Suivi en Norvège à 18 mois, avec 318 personnes au départ. Les symptômes et le fonctionnement initial sont associés au rétablissement personnel ultérieur. Cette étude observationnelle ne démontre pas une chaîne de causes.',
   },
 ]
+
+// Déjà cités par la première version de la page.
+export const lectures = [
+  {
+    texte:
+      'Franck, N. (dir.) (2026). Traité de réhabilitation psychosociale, 2e édition. Elsevier Masson.',
+    url: 'https://www.elsevier-masson.fr/traite-de-rehabilitation-psychosociale-9782294787843.html',
+  },
+  {
+    texte: 'Slade, M. (2009). Personal recovery and mental illness. Cambridge University Press.',
+    url: 'https://doi.org/10.1017/CBO9780511581649',
+  },
+  {
+    texte:
+      'Van der Stel, J. C. (2013). Innovatie rond herstel: Vragen en opgaven. Verslaving, 9(4), 5–18.',
+    url: 'https://doi.org/10.1007/s12501-013-0032-9',
+  },
+  {
+    texte:
+      'Anthony, W. A. (1993). Recovery from mental illness: The guiding vision of the mental health service system in the 1990s. Psychosocial Rehabilitation Journal, 16(4), 11–23.',
+    url: 'https://doi.org/10.1037/h0095655',
+  },
+]

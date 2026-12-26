@@ -124,7 +124,7 @@ function Guide() {
     requestAnimationFrame(() => origine.current?.focus({ preventScroll: true }))
   }
   const issue = appui
-    ? 'Le toit reste en place. Un seul pilier s’incline.'
+    ? 'Le toit reste en place. Un seul pilier se couche.'
     : 'Les quatre piliers se couchent et le toit tombe.'
   const sousTitre = termine ? (appui ? 'Avec un soutien' : 'Un effet en chaîne') : 'Un exemple'
   return (

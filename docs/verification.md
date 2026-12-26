@@ -6,8 +6,8 @@ Le point de départ est la fusion 32e5833. La version antérieure utilisait un p
 
 | Contrôle | Résultat dans l’environnement de vérification |
 | --- | --- |
-| Construction | Blender 4.3.2, Node.js 24.24, Rust 1.90, TypeScript strict. Compilation réussie et format Rust vérifié. |
-| Géométrie | Sept pièces nommées, 40 456 triangles, 23 primitives de matériau avant optimisation. Pivots aux quatre positions prévues et contrôles visuels debout et à plat. |
+| Construction | Blender 4.3.2, puis 5.1.2 pour les teintes et le dessus des colonnes, Node.js 24.24, Rust 1.90, TypeScript strict. Compilation réussie et format Rust vérifié. |
+| Géométrie | Sept pièces nommées, 42 136 triangles, 23 primitives de matériau avant optimisation. Pivots aux quatre positions prévues et contrôles visuels debout et à plat. |
 | Mouvement | Quatre tests Rust réussis. Positions extrêmes, séquence, contact et rebond, contrôle géométrique de 5 001 instants pour chacun des huit couples pilier et scénario. |
 | Navigateur | Chromium avec rendu logiciel SwiftShader. Geste de chute, retour partiel maintenu en pause, comparaison à curseur constant, rotation et recentrage. Les huit combinaisons ont été parcourues en 3D avec mouvement réduit, puis en images fixes au clavier. |
 | Solution de repli | Ouverture locale, sous-dossier simulé, WebGL indisponible au démarrage et perte du contexte en cours de séance. Aucun appel vers un service externe pendant les parcours. |
@@ -18,7 +18,7 @@ Le point de départ est la fusion 32e5833. La version antérieure utilisait un p
 
 ## Poids et limites
 
-Le GLB compact pèse 157 932 octets. Le calcul WebAssembly pèse 9 915 octets. Ils sont déjà compris dans le script 3D, qui représente 230 479 octets avec gzip niveau 9. L’interface React représente 77 829 octets et sa feuille de style 4 174 octets après la même compression. Les polices et illustrations sont distinctes. Les fichiers de repli s’affichent selon la situation, et les images de la fiche sont chargées à la demande. Les tailles gzip sont locales et dépendent de la configuration du serveur.
+Le GLB compact pèse 159 548 octets. Le calcul WebAssembly pèse 9 915 octets. Ils sont déjà compris dans le script 3D, qui représente 231 064 octets avec gzip niveau 9. L’interface React représente 78 153 octets et sa feuille de style 4 795 octets après la même compression. Les polices et illustrations sont distinctes. Les fichiers de repli s’affichent selon la situation, et les images de la fiche sont chargées à la demande. Les tailles gzip sont locales et dépendent de la configuration du serveur.
 
 La séquence dure nominalement 2,4 secondes. Une trame très lente ne peut faire avancer l’animation que de 120 ms pour ne pas escamoter la chute. En rendu logiciel, la lecture peut donc durer sensiblement plus longtemps. La fluidité sur téléphone physique, les lecteurs d’écran, Safari, Firefox et une projection en conditions réelles restent à évaluer. Les tests automatiques ne valent pas certification d’accessibilité.
 

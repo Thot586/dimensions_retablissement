@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Icone } from './Icone'
-import { dimensions, limite, references } from './texte'
+import { dimensions, lectures, limite, references } from './texte'
 
 export type Panneau = 'modele' | 'sources'
 
@@ -72,6 +72,16 @@ function Sources() {
           </li>
         ))}
       </ol>
+      <h3>Pour aller plus loin</h3>
+      <ul>
+        {lectures.map((l) => (
+          <li key={l.url}>
+            <a href={l.url} target="_blank" rel="noopener noreferrer">
+              {l.texte} <Icone nom="externe" taille={17} />
+            </a>
+          </li>
+        ))}
+      </ul>
       <h3>Crédits</h3>
       <p>
         Modèle de{' '}

@@ -36,6 +36,13 @@ function Guide() {
       media.removeEventListener('change', adapter)
     }
   }, [panneau])
+  // En grand, le geste « retour » du téléphone referme la vue au lieu de quitter la page.
+  useEffect(() => {
+    if (!grand || !('CloseWatcher' in window)) return
+    const garde = new CloseWatcher()
+    garde.onclose = () => agrandir(false)
+    return () => garde.destroy()
+  }, [grand])
   const basculer = (boule: number) => {
     const suite = manque ^ (1 << boule)
     enlever(suite)
@@ -57,10 +64,19 @@ function Guide() {
     <>
       <div className={'ecran' + (grand ? ' projeter' : '')}>
         <header>
-          <div className="marque">
+          {/* La maison et le nom ne font qu'une touche : le haut de la page reste à un appui. */}
+          <button
+            className="marque"
+            aria-label="Accueil, Rétablissement"
+            aria-current="page"
+            onClick={() => window.scrollTo({ top: 0, behavior: reduire ? 'auto' : 'smooth' })}
+          >
+            <span className="rond maison">
+              <Icone nom="maison" />
+            </span>
             <img src="public/marque.svg" alt="" width="44" height="44" />
             Rétablissement
-          </div>
+          </button>
           <nav aria-label="Pour aller plus loin">
             <button className="texte" aria-label="Le modèle" onClick={() => ouvrirPage('modele')}>
               <Icone nom="modele" />

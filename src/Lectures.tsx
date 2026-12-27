@@ -156,8 +156,9 @@ export function Lectures({
           <h2 id="titre-lecture" tabIndex={-1}>
             {page === 'modele' ? 'Comprendre le modèle' : 'Sources et crédits'}
           </h2>
-          <button className="rond" aria-label="Fermer" onClick={fermer}>
-            <Icone nom="fermeture" />
+          <button className="rond fermer" onClick={fermer}>
+            <Icone nom="fermeture" taille={18} />
+            Fermer
           </button>
         </div>
         {page === 'modele' ? <Modele /> : <Sources />}

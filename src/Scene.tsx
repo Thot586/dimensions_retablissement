@@ -134,7 +134,6 @@ export function Scene({
     '. ' +
     (manquantes.length ? 'Il manque : ' + manquantes.join(', ') + '. ' : 'Rien ne manque. ') +
     (etat.appui ? 'Quatre colonnettes tiennent le plateau.' : '')
-  const agrandissement = grand ? 'Quitter la projection' : 'Agrandir la maquette'
   return (
     <div className="scene" data-affichage={mode}>
       <div className="plan">
@@ -188,9 +187,21 @@ export function Scene({
         )}
         {mode === 'images' && <p>Vue en images fixes</p>}
         {mode === 'attente' && <p>Préparation de la vue 3D…</p>}
-        <button className="rond" aria-label={agrandissement} title={agrandissement} onClick={agrandir}>
-          <Icone nom={grand ? 'petit' : 'grand'} />
-        </button>
+        {grand ? (
+          <button className="rond fermer" onClick={agrandir}>
+            <Icone nom="fermeture" taille={18} />
+            Fermer
+          </button>
+        ) : (
+          <button
+            className="rond"
+            aria-label="Agrandir la maquette"
+            title="Agrandir la maquette"
+            onClick={agrandir}
+          >
+            <Icone nom="grand" />
+          </button>
+        )}
       </div>
     </div>
   )

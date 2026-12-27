@@ -318,7 +318,11 @@ async function installerVolume(toile: HTMLCanvasElement, commandes: Commandes): 
         dy = e.clientY - geste.y
       if (!geste.bouge && Math.hypot(dx, dy) < 6) return
       geste.bouge = true
-      tourner(geste.a - (dx * 3) / toile.clientWidth, geste.h + (dy * 2) / toile.clientHeight)
+      if (e.pointerType === 'touch' && Math.abs(dy) > Math.abs(dx)) return
+      tourner(
+        geste.a - (dx * 3) / toile.clientWidth,
+        e.pointerType === 'touch' ? geste.h : geste.h + (dy * 2) / toile.clientHeight,
+      )
     },
     { signal: ecoute },
   )

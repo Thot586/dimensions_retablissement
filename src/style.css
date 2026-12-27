@@ -124,6 +124,7 @@ h3,
   color: var(--petrole);
 }
 .ecran {
+  container: ecran / inline-size;
   max-width: 1510px;
   margin: auto;
   padding: 0 clamp(22px, 5vw, 82px);
@@ -241,7 +242,7 @@ canvas,
   object-fit: contain;
 }
 canvas {
-  touch-action: none;
+  touch-action: pan-y pinch-zoom;
   cursor: grab;
 }
 canvas:active {
@@ -317,6 +318,7 @@ h1 {
   display: grid;
   grid-template-columns: auto 1fr auto;
   text-align: left;
+  overflow-wrap: anywhere;
   gap: 15px;
   position: relative;
   border: 1.5px solid transparent;
@@ -392,8 +394,15 @@ aside strong {
   padding: 0 3vw;
 }
 .projeter main {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
   padding: 18px 0;
+}
+.projeter .expo {
+  align-self: stretch;
+  order: -1;
 }
 .projeter header,
 .projeter .intro,
@@ -584,14 +593,14 @@ blockquote {
   }
   .liste {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
   .liste button {
     padding: 9px;
     gap: 8px;
     border-color: var(--filet);
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
   }
   .liste strong {
     font-size: 1.025rem;
@@ -721,7 +730,7 @@ blockquote {
     gap: 0;
   }
   .liste .medaille {
-    display: none;
+    display: var(--affiche-medaille, none);
   }
   .liste button {
     text-align: center;
@@ -787,7 +796,7 @@ blockquote {
     order: 4;
   }
   .liste {
-    order: 1;
+    order: -1;
   }
   .temoignage {
     order: 2;
@@ -922,7 +931,7 @@ blockquote {
 .scene:not([data-affichage='volume']) .cadre {
   inset: 0 auto 0 50%;
   aspect-ratio: 900 / 720;
-  container-type: size;
+  container: images-fixes / size;
   max-width: 100%;
   margin: auto;
   transform: translateX(-50%);
@@ -932,8 +941,12 @@ blockquote {
   --x: 50%;
   --y: 10.9%;
   --r: 0px;
+  --decalage: 0px;
+  --place-nom: min(42%, 8em);
+  --demi-place: calc(var(--place-nom) / 2);
   position: absolute;
-  left: var(--x);
+  left: clamp(var(--demi-place), var(--x) + var(--decalage), 100% - var(--demi-place));
+  max-width: var(--place-nom);
   top: calc(var(--y) - var(--r) - 5px);
   transform: translate(-50%, -100%);
 }
@@ -959,7 +972,7 @@ blockquote {
     0 1px 0 #c6b590,
     0 0 0 1px #8a642030;
   font: 600 1rem/1.25 var(--titre);
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .nom[data-manque='true'] {
   box-shadow: none;
@@ -967,17 +980,19 @@ blockquote {
 }
 /* Le nom de la boule du devant se place à côté : au-dessus, il cacherait celle du centre. */
 .etiquettes[data-choix='2'] {
-  left: calc(var(--x) + var(--r) + 12px);
+  --place-nom: min(55%, 8em);
+  left: min(calc(var(--x) + var(--r) + 12px), 100% - var(--place-nom));
+  max-width: var(--place-nom);
   top: var(--y);
   transform: translateY(-50%);
 }
 /* Sur une petite maquette, les noms de côté s'écartent pour laisser voir celui du centre. */
 @container maquette ((max-height: 340px) and (min-width: 500px)) or (max-height: 260px) {
   .etiquettes[data-choix='1'] {
-    margin-left: -26px;
+    --decalage: -26px;
   }
   .etiquettes[data-choix='3'] {
-    margin-left: 26px;
+    --decalage: 26px;
   }
 }
 .outils {
@@ -990,7 +1005,63 @@ blockquote {
 }
 .expo .primaire {
   margin-top: 12px;
-  min-width: 215px;
+  min-width: min(100%, 215px);
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.numero-boule {
+  display: var(--affiche-numero, none);
+}
+.scene .nom-boule,
+.liste .medaille svg {
+  display: var(--affiche-nom, block);
+}
+.liste .medaille {
+  min-width: var(--taille-numero, 0);
+  min-height: var(--taille-numero, 0);
+}
+.mesure-reperes {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+}
+@container images-fixes (max-width: 16rem) {
+  .mesure-reperes {
+    inline-size: 1px;
+  }
+}
+/* Au-delà de 560 px, les noms de la maquette emploient le corps de texte entier. */
+@media (min-width: 561px) {
+  @container images-fixes (max-width: 18rem) {
+    .mesure-reperes {
+      inline-size: 1px;
+    }
+  }
+}
+.ecran:has(.scene:not([data-affichage='volume']) [data-numeroter]) {
+  --affiche-numero: block;
+  --affiche-nom: none;
+  --affiche-medaille: grid;
+  --taille-numero: 1.5em;
+}
+/* Une maquette basse ou très agrandie garde des numéros, reliés aux noms de la liste. */
+@media (max-height: 28rem) {
+  .ecran {
+    --affiche-numero: block;
+    --affiche-nom: none;
+    --affiche-medaille: grid;
+    --taille-numero: 1.5em;
+  }
+}
+@container ecran (max-width: 15rem) {
+  .scene,
+  .liste {
+    --affiche-numero: block;
+    --affiche-nom: none;
+    --affiche-medaille: grid;
+    --taille-numero: 1.5em;
+  }
 }
 .expo .primaire[aria-disabled='true'] {
   background: var(--creux);
@@ -1048,13 +1119,24 @@ blockquote {
     container-type: size;
     margin: 4mm auto;
   }
+  .fiche .nom {
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
   .fiche .repere {
     font-size: 13pt;
   }
 }
 @media (min-width: 941px) {
+  .expo {
+    grid-area: 1 / 1;
+  }
   .explication {
+    grid-area: 1 / 2;
     align-self: start;
+  }
+  .projeter .explication {
+    align-self: stretch;
   }
 }
 @media (max-width: 640px) {

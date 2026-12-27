@@ -68,6 +68,7 @@ export function Scene({
   agrandir: () => void
 }) {
   const noms = useRef<(HTMLDivElement | null)[]>([])
+  const mesureReperes = useRef<HTMLSpanElement>(null)
   const toile = useRef<HTMLCanvasElement>(null)
   const vue = useRef<Vue | null>(null)
   const suivi = useRef(actions)
@@ -77,6 +78,16 @@ export function Scene({
     actuel.current = etat
     vue.current?.afficher(etat)
   }, [etat, actions])
+
+  useEffect(() => {
+    const mesure = mesureReperes.current!
+    // La requête CSS mesure le cadre des images dans l’unité du texte, y compris au zoom.
+    const observateur = new ResizeObserver(([entree]) => {
+      mesure.toggleAttribute('data-numeroter', entree.contentRect.width > 0)
+    })
+    observateur.observe(mesure)
+    return () => observateur.disconnect()
+  }, [])
 
   useEffect(() => {
     const canevas = toile.current!
@@ -139,6 +150,7 @@ export function Scene({
       <div className="plan">
         <canvas ref={toile} role="img" aria-label={description} />
         <div className="cadre" aria-hidden="true">
+          <span ref={mesureReperes} className="mesure-reperes" />
           {mode !== 'volume' && <Images manque={etat.manque} appui={etat.appui} />}
           {places.map((_, i) => (
             <div
@@ -149,8 +161,11 @@ export function Scene({
                 noms.current[i] = n
               }}
             >
-              <span className="nom" data-manque={absente(etat.manque, i)}>
+              <span className="nom nom-boule" data-manque={absente(etat.manque, i)}>
                 {dimensions[i].nom}
+              </span>
+              <span className="nom numero-boule" data-manque={absente(etat.manque, i)}>
+                {i + 1}
               </span>
             </div>
           ))}
@@ -187,21 +202,20 @@ export function Scene({
         )}
         {mode === 'images' && <p>Vue en images fixes</p>}
         {mode === 'attente' && <p>Préparation de la vue 3D…</p>}
-        {grand ? (
-          <button className="rond fermer" onClick={agrandir}>
-            <Icone nom="fermeture" taille={18} />
-            Fermer
-          </button>
-        ) : (
-          <button
-            className="rond"
-            aria-label="Agrandir la maquette"
-            title="Agrandir la maquette"
-            onClick={agrandir}
-          >
+        <button
+          className={grand ? 'rond fermer' : 'rond'}
+          aria-label={grand ? undefined : 'Agrandir la maquette'}
+          title={grand ? undefined : 'Agrandir la maquette'}
+          onClick={agrandir}
+        >
+          {grand ? (
+            <>
+              <Icone nom="fermeture" taille={18} /> Fermer
+            </>
+          ) : (
             <Icone nom="grand" />
-          </button>
-        )}
+          )}
+        </button>
       </div>
     </div>
   )

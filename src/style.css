@@ -195,6 +195,22 @@ nav .texte span {
 .rond:hover {
   background: #f4efdf;
 }
+.maison {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+}
+/* La croix et son mot, sur une seule ligne. */
+.fermer {
+  flex: none;
+  gap: 7px;
+  padding: 0 16px;
+  border-radius: 22px;
+  font-size: 1rem;
+}
 main {
   display: grid;
   grid-template-columns: minmax(0, 1.52fr) minmax(380px, 1fr);
@@ -444,10 +460,17 @@ article {
   background: var(--papier);
   border-bottom: 1px solid var(--filet);
   gap: 10px;
+  flex-wrap: wrap;
 }
+/* Le titre se plie avant la touche ; un mot n'est jamais coupé, « Fermer » passe alors dessous. */
 .entete-dialogue h2 {
+  flex: 1 1 0;
+  min-width: min-content;
   font-size: 1.52rem;
   outline: none;
+}
+.entete-dialogue .fermer {
+  margin-left: auto;
 }
 h3 {
   margin: 25px 0 12px;
@@ -601,9 +624,9 @@ blockquote {
     font-size: 1.07rem;
     gap: 5px;
   }
+  /* La maison prend la place du dessin du site : le nom et les deux boutons tiennent sur une ligne. */
   .marque img {
-    width: 33px;
-    height: 33px;
+    display: none;
   }
   header {
     height: 56px;
@@ -672,9 +695,6 @@ blockquote {
   .marque {
     font-size: 0.98rem;
   }
-  .marque img {
-    width: 30px;
-  }
   nav {
     gap: 8px;
   }
@@ -683,6 +703,13 @@ blockquote {
   }
 }
 @media (max-width: 365px) {
+  .entete-dialogue h2 {
+    font-size: 1.1rem;
+  }
+  .fermer {
+    gap: 5px;
+    padding: 0 10px;
+  }
   nav .texte {
     font-size: 0;
     gap: 0;

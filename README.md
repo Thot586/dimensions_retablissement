@@ -11,7 +11,7 @@ Téléchargez le dépôt, décompressez l’archive et ouvrez **index.html** dan
 1. Touchez une boule sur la maquette ou dans la liste. Elle laisse un contour en tirets et le plateau penche. Un exemple décrit une situation fictive.
 2. Touchez « Ajouter un appui ». Des colonnettes redressent le plateau. La place vide reste visible et l’exemple montre une aide possible.
 3. Touchez encore la boule pour la remettre.
-4. Glissez sur la maquette ou utilisez les flèches pour tourner la vue, et le cube pour la recentrer. Le bouton d’agrandissement réserve plus d’espace à la projection. Échap permet de revenir.
+4. Glissez sur la maquette ou utilisez les flèches pour tourner la vue, et le cube pour la recentrer. Le bouton d’agrandissement réserve plus d’espace à la projection. « Fermer » ou Échap permet de revenir. La maison, en haut, ramène au début de la page.
 5. Le bouton d’impression ou la commande Imprimer du navigateur donne une fiche A4 avec les boules choisies.
 
 Rien n’est enregistré. Lire [les sources, les limites et les questions pour le groupe](docs/modele.md).

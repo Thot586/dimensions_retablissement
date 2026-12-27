@@ -158,6 +158,11 @@ header {
   html {
     scroll-padding-top: 72px;
   }
+  /* Sans ce retrait, le navigateur croit la barre cachée sous la marge des ancres, et remonte la page à chaque lien
+     atteint au clavier. */
+  header :is(a, button) {
+    scroll-margin-top: -72px;
+  }
 }
 .marque {
   gap: 12px;

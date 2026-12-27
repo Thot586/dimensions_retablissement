@@ -93,6 +93,25 @@ async function textes() {
   for (const largeur of [320, 360, 375, 390, 430, 560, 640, 768, 930, 941, 1024, 1280, 1440])
     await verifier(p, largeur, 844)
   const boules = p.locator('.liste button')
+  await p.evaluate(() => (document.documentElement.style.fontSize = '200%'))
+  await verifier(p, 320, 740)
+  const reperes = p.locator('.scene .numero-boule:visible')
+  assert.deepEqual(
+    await reperes.allTextContents(),
+    await boules.locator('.numero-boule:visible').allTextContents(),
+  )
+  const places = await reperes.evaluateAll((elements) =>
+    elements.map((e) => e.getBoundingClientRect().toJSON()),
+  )
+  assert.equal(places.length, 4)
+  for (const [i, a] of places.entries()) {
+    assert(
+      !places
+        .slice(i + 1)
+        .some((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom),
+    )
+  }
+  await p.evaluate(() => document.documentElement.style.removeProperty('font-size'))
   const images = () => p.locator('.scene .fixe').evaluateAll((l) => l.map((i) => i.getAttribute('src')))
   await bouton(p, 'Ajouter un appui').press('Enter')
   assert.equal(await p.locator('.expo .primaire').getAttribute('aria-pressed'), 'false')
@@ -158,6 +177,7 @@ async function scene() {
         cadre.y + parseFloat(style.getPropertyValue('--y')),
       ]
     }, i)
+  const [xInitial] = await centre(1)
   for (let i = 0; i < 4; i++) {
     await p.mouse.click(...(await centre(i)))
     assert.equal(await boules.nth(i).getAttribute('aria-pressed'), 'true', 'Boule ' + i)
@@ -182,8 +202,13 @@ async function scene() {
   assert.notEqual(Math.round((await centre(1))[0]), Math.round(x))
   await bouton(p, 'Tourner à gauche').click()
   await bouton(p, 'Recentrer la vue').click()
+  await p.waitForFunction((x) => {
+    const cadre = document.querySelector('canvas').getBoundingClientRect()
+    const style = document.querySelectorAll('.etiquettes')[1].style
+    return Math.round(cadre.x + parseFloat(style.getPropertyValue('--x'))) === Math.round(x)
+  }, xInitial)
   await repos('recentré')
-  assert.equal(Math.round((await centre(1))[0]), Math.round(x))
+  assert.equal(Math.round((await centre(1))[0]), Math.round(xInitial))
   await boules.nth(3).click()
   await verifier(p, 390, 844)
   await p.mouse.move(0, 0)

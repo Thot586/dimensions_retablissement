@@ -110,6 +110,47 @@ function Guide() {
           </nav>
         </header>
         <main>
+          <section className="explication" aria-labelledby="titre">
+            <h1 id="titre">Qu’est-ce qui me manque ?</h1>
+            <p className="intro">
+              Choisissez dans la liste ce qui vous manque aujourd’hui. Choisissez-le à nouveau pour le
+              remettre.
+            </p>
+            <div className="liste" role="group" aria-label="Ce qui me manque">
+              {dimensions.map((d, i) => (
+                <button
+                  key={d.nom}
+                  data-choix={i}
+                  aria-pressed={absente(manque, i)}
+                  onClick={() => basculer(i)}
+                >
+                  <span className="medaille">
+                    <Icone nom={d.picto} taille={25} />
+                    <span className="numero-boule" aria-hidden="true">
+                      {i + 1}
+                    </span>
+                  </span>
+                  <span>
+                    <strong>{d.nom}</strong>
+                    <span className="resume">{d.resume}</span>
+                  </span>
+                  <span className="repere">{absente(manque, i) && 'Il manque'}</span>
+                </button>
+              ))}
+            </div>
+            {manque > 0 && (
+              <div className="temoignage" data-choix={touchee} aria-live="polite" aria-atomic="true">
+                <h2>
+                  {appui ? 'Avec un appui' : 'Un exemple'}{' '}
+                  <span>· dimension {exemple.nom.toLowerCase()}</span>
+                </h2>
+                <p>{appui ? exemple.soutien : exemple.cascade}</p>
+              </div>
+            )}
+            <button className="texte detail" onClick={() => ouvrirPage('modele')}>
+              En savoir plus sur le modèle <Icone nom="droite" taille={17} />
+            </button>
+          </section>
           <section className="expo" aria-label="Maquette du rétablissement">
             <Scene
               etat={{ manque, appui, direct: reduire }}
@@ -134,43 +175,6 @@ function Guide() {
             >
               <Icone nom="appui" />
               {appui ? 'Enlever l’appui' : 'Ajouter un appui'}
-            </button>
-          </section>
-          <section className="explication" aria-labelledby="titre">
-            <h1 id="titre">Qu’est-ce qui me manque ?</h1>
-            <p className="intro">
-              Touchez ce qui vous manque aujourd’hui. Touchez encore pour le remettre.
-            </p>
-            <div className="liste" role="group" aria-label="Ce qui me manque">
-              {dimensions.map((d, i) => (
-                <button
-                  key={d.nom}
-                  data-choix={i}
-                  aria-pressed={absente(manque, i)}
-                  onClick={() => basculer(i)}
-                >
-                  <span className="medaille">
-                    <Icone nom={d.picto} taille={25} />
-                  </span>
-                  <span>
-                    <strong>{d.nom}</strong>
-                    <span className="resume">{d.resume}</span>
-                  </span>
-                  <span className="repere">{absente(manque, i) && 'Il manque'}</span>
-                </button>
-              ))}
-            </div>
-            {manque > 0 && (
-              <div className="temoignage" data-choix={touchee} aria-live="polite" aria-atomic="true">
-                <h2>
-                  {appui ? 'Avec un appui' : 'Un exemple'}{' '}
-                  <span>· dimension {exemple.nom.toLowerCase()}</span>
-                </h2>
-                <p>{appui ? exemple.soutien : exemple.cascade}</p>
-              </div>
-            )}
-            <button className="texte detail" onClick={() => ouvrirPage('modele')}>
-              En savoir plus sur le modèle <Icone nom="droite" taille={17} />
             </button>
           </section>
           <aside>

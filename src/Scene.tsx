@@ -149,8 +149,11 @@ export function Scene({
                 noms.current[i] = n
               }}
             >
-              <span className="nom" data-manque={absente(etat.manque, i)}>
+              <span className="nom nom-boule" data-manque={absente(etat.manque, i)}>
                 {dimensions[i].nom}
+              </span>
+              <span className="nom numero-boule" data-manque={absente(etat.manque, i)}>
+                {i + 1}
               </span>
             </div>
           ))}
@@ -187,21 +190,20 @@ export function Scene({
         )}
         {mode === 'images' && <p>Vue en images fixes</p>}
         {mode === 'attente' && <p>Préparation de la vue 3D…</p>}
-        {grand ? (
-          <button className="rond fermer" onClick={agrandir}>
-            <Icone nom="fermeture" taille={18} />
-            Fermer
-          </button>
-        ) : (
-          <button
-            className="rond"
-            aria-label="Agrandir la maquette"
-            title="Agrandir la maquette"
-            onClick={agrandir}
-          >
+        <button
+          className={grand ? 'rond fermer' : 'rond'}
+          aria-label={grand ? undefined : 'Agrandir la maquette'}
+          title={grand ? undefined : 'Agrandir la maquette'}
+          onClick={agrandir}
+        >
+          {grand ? (
+            <>
+              <Icone nom="fermeture" taille={18} /> Fermer
+            </>
+          ) : (
             <Icone nom="grand" />
-          </button>
-        )}
+          )}
+        </button>
       </div>
     </div>
   )

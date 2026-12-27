@@ -68,6 +68,7 @@ export function Scene({
   agrandir: () => void
 }) {
   const noms = useRef<(HTMLDivElement | null)[]>([])
+  const mesureReperes = useRef<HTMLSpanElement>(null)
   const toile = useRef<HTMLCanvasElement>(null)
   const vue = useRef<Vue | null>(null)
   const suivi = useRef(actions)
@@ -77,6 +78,16 @@ export function Scene({
     actuel.current = etat
     vue.current?.afficher(etat)
   }, [etat, actions])
+
+  useEffect(() => {
+    const mesure = mesureReperes.current!
+    // La requête CSS mesure le cadre des images dans l’unité du texte, y compris au zoom.
+    const observateur = new ResizeObserver(([entree]) => {
+      mesure.toggleAttribute('data-numeroter', entree.contentRect.width > 0)
+    })
+    observateur.observe(mesure)
+    return () => observateur.disconnect()
+  }, [])
 
   useEffect(() => {
     const canevas = toile.current!
@@ -139,6 +150,7 @@ export function Scene({
       <div className="plan">
         <canvas ref={toile} role="img" aria-label={description} />
         <div className="cadre" aria-hidden="true">
+          <span ref={mesureReperes} className="mesure-reperes" />
           {mode !== 'volume' && <Images manque={etat.manque} appui={etat.appui} />}
           {places.map((_, i) => (
             <div

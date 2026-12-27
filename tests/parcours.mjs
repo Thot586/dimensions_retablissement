@@ -93,22 +93,33 @@ async function textes() {
   for (const largeur of [320, 360, 375, 390, 430, 560, 640, 768, 930, 941, 1024, 1280, 1440])
     await verifier(p, largeur, 844)
   const boules = p.locator('.liste button')
-  await p.evaluate(() => (document.documentElement.style.fontSize = '200%'))
-  await verifier(p, 320, 740)
-  const reperes = p.locator('.scene .numero-boule:visible')
-  assert.deepEqual(
-    await reperes.allTextContents(),
-    await boules.locator('.numero-boule:visible').allTextContents(),
-  )
-  const places = await reperes.evaluateAll((elements) =>
-    elements.map((e) => e.getBoundingClientRect().toJSON()),
-  )
-  assert.equal(places.length, 4)
-  for (const [i, a] of places.entries()) {
-    assert(
-      !places
-        .slice(i + 1)
-        .some((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom),
+  for (const [largeur, hauteur, zoom, numeroter] of [
+    [320, 740, 200, true],
+    [412, 640, 150, true],
+    [430, 640, 150, true],
+    [412, 740, 150, true],
+    [430, 740, 150, true],
+    [430, 800, 150, false],
+  ]) {
+    await p.evaluate((zoom) => (document.documentElement.style.fontSize = `${zoom}%`), zoom)
+    await verifier(p, largeur, hauteur)
+    const reperes = p.locator(`.scene .${numeroter ? 'numero-boule' : 'nom-boule'}:visible`)
+    await reperes.first().waitFor()
+    const places = await reperes.evaluateAll((elements) =>
+      elements.map((e) => e.getBoundingClientRect().toJSON()),
+    )
+    assert.equal(places.length, 4)
+    for (const [i, a] of places.entries()) {
+      assert(
+        !places
+          .slice(i + 1)
+          .some((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom),
+        `Repères à ${largeur} × ${hauteur}, texte à ${zoom} %`,
+      )
+    }
+    assert.deepEqual(
+      await boules.locator('.numero-boule:visible').allTextContents(),
+      numeroter ? await reperes.allTextContents() : [],
     )
   }
   await p.evaluate(() => document.documentElement.style.removeProperty('font-size'))

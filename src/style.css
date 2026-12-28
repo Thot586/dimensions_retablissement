@@ -143,6 +143,7 @@ aside,
 header {
   height: 60px;
   justify-content: space-between;
+  column-gap: 12px;
   border-bottom: 1px solid var(--filet);
 }
 /* La barre reste en haut quand on descend, si elle prend un sixième de la fenêtre au plus. Son fond va d'un
@@ -719,16 +720,6 @@ blockquote {
     gap: 5px;
     padding: 0 10px;
   }
-  nav .texte {
-    font-size: 0;
-    gap: 0;
-  }
-  nav .texte svg {
-    display: block;
-  }
-  nav {
-    gap: 0;
-  }
   .liste .medaille {
     display: var(--affiche-medaille, none);
   }
@@ -736,6 +727,23 @@ blockquote {
     text-align: center;
     display: flex;
   }
+}
+
+@container ecran (max-width: 32rem) {
+  .marque img,
+  nav .texte span {
+    display: none;
+  }
+}
+
+@container ecran (max-width: 22rem) {
+  nav { gap: 8px; }
+  nav .texte { font-size: 0; gap: 0; }
+  nav .texte svg { display: block; }
+}
+
+@container ecran (max-width: 12rem) {
+  .marque { font-size: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   * {

@@ -47,5 +47,5 @@ Voir [le compte rendu des vérifications](docs/verification.md).
 Les crédits et les logos historiques restent accessibles dans « Sources et crédits ». Le dépôt garde sa [licence d’origine](LICENSE). Les composants tiers restent couverts par leurs conditions respectives.
 
 - [React, React DOM, Scheduler, Three.js et le décodeur Meshopt](site/LICENCES.txt), licences MIT.
-- Polices locales [Jost](public/polices/LICENCE-jost.txt) et [Atkinson Hyperlegible Next](public/polices/LICENCE-atkinson-hyperlegible-next.txt), SIL Open Font License 1.1. Fichiers latins et latins étendus des paquets variables Fontsource 5.3.0.
+- Polices locales [Jost](public/polices/LICENCE-jost.txt) et [Atkinson Hyperlegible Next](public/polices/LICENCE-atkinson-hyperlegible-next.txt), SIL Open Font License 1.1. Fichiers latins et latins étendus des paquets variables Fontsource 5.3.0, réduits aux graisses 400 à 700 par le [socle 0.14.1](https://github.com/Thot586/fenohasina-socle/blob/1bff98a/REGISTRE.md).
 - Lettrage modélisé avec [DejaVu Serif Bold](atelier/LICENCE-DejaVu.txt). La géométrie est produite dans Blender. Les logos restent ceux des organismes indiqués.

@@ -43,7 +43,7 @@ function Modele() {
           </li>
         ))}
       </ul>
-      <p>Vous choisissez ce que vous souhaitez partager. Rien n’est enregistré.</p>
+      <p>Vous choisissez ce que vous souhaitez partager. Le site ne garde aucune réponse.</p>
     </>
   )
 }
